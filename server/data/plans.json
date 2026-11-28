@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "name": "1 Month Membership",
+    "duration_days": 30,
+    "default_price": 1000,
+    "description": "Full gym floor access with morning and evening batches.",
+    "features": [
+      "Full gym floor access (Mon–Sat)",
+      "Locker & changing amenities",
+      "Workout split support"
+    ],
+    "category": "Gym Membership",
+    "is_active": true
+  },
+  {
+    "id": 2,
+    "name": "3 Months (Quarterly)",
+    "duration_days": 90,
+    "default_price": 2400,
+    "description": "Quarterly membership pack (Save ₹600).",
+    "features": [
+      "Full gym floor & cardio floor",
+      "Diet consultation",
+      "Progress tracking with coach"
+    ],
+    "category": "Gym Membership",
+    "is_active": true
+  },
+  {
+    "id": 3,
+    "name": "6 Months (Half-Yearly)",
+    "duration_days": 180,
+    "default_price": 4500,
+    "description": "Half-yearly blueprint for serious body recomposition.",
+    "features": [
+      "6 Months unrestricted access",
+      "Complete body conditioning split",
+      "Free freeze option (10 days)"
+    ],
+    "category": "Gym Membership",
+    "is_active": true
+  },
+  {
+    "id": 4,
+    "name": "12 Months (Annual Elite)",
+    "duration_days": 365,
+    "default_price": 9000,
+    "description": "Annual best-value membership (Just ₹750/month).",
+    "features": [
+      "365 Days unrestricted access",
+      "Full nutrition & progressive overload plan",
+      "Priority coach consultation"
+    ],
+    "category": "Gym Membership",
+    "is_active": true
+  },
+  {
+    "id": 5,
+    "name": "1-on-1 Coaching with Akshat",
+    "duration_days": 30,
+    "default_price": 5000,
+    "description": "Direct personal coaching by head trainer Akshat Patel.",
+    "features": [
+      "Direct 1-on-1 floor supervision",
+      "Biomechanics form correction",
+      "Tailored Gujarati macro diet split"
+    ],
+    "category": "Personal Coaching",
+    "is_active": true
+  }
+]

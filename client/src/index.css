@@ -1,0 +1,325 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---- Base Setup ---- */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  color: #0F1B2F;
+  background-color: #F4FAFD;
+  overflow-x: hidden;
+}
+
+/* ---- Universal Navy Blue Text Contrast & Readability Rules ---- */
+.bg-navy,
+.bg-navy-dark,
+[class*="bg-navy"] {
+  color: #FFFFFF;
+}
+
+.bg-navy p,
+.bg-navy-dark p,
+[class*="bg-navy"] p {
+  color: #E2F0FB;
+}
+
+.bg-navy h1, .bg-navy h2, .bg-navy h3, .bg-navy h4, .bg-navy h5, .bg-navy h6,
+.bg-navy-dark h1, .bg-navy-dark h2, .bg-navy-dark h3, .bg-navy-dark h4, .bg-navy-dark h5, .bg-navy-dark h6,
+[class*="bg-navy"] h1, [class*="bg-navy"] h2, [class*="bg-navy"] h3, [class*="bg-navy"] h4, [class*="bg-navy"] h5, [class*="bg-navy"] h6 {
+  color: #FFFFFF;
+}
+
+.bg-navy address,
+.bg-navy-dark address {
+  color: #E2F0FB;
+}
+
+thead.bg-navy th,
+thead.bg-navy-dark th,
+thead[class*="bg-navy"] th {
+  color: #FFFFFF !important;
+}
+
+/* ---- Protect White and Light Nested Containers from Navy Inversion ---- */
+.bg-white,
+.bg-white\/95,
+.bg-white\/90,
+.bg-white\/80,
+[class*="bg-white"],
+.card-clean,
+.glacier-card {
+  color: #0F1B2F;
+}
+
+.bg-white p,
+.bg-white\/95 p,
+.bg-white\/90 p,
+.bg-white\/80 p,
+[class*="bg-white"] p,
+.card-clean p,
+.glacier-card p {
+  color: #0F1B2F;
+}
+
+.bg-white h1, .bg-white h2, .bg-white h3, .bg-white h4, .bg-white h5, .bg-white h6,
+.bg-white\/95 h1, .bg-white\/95 h2, .bg-white\/95 h3, .bg-white\/95 h4, .bg-white\/95 h5, .bg-white\/95 h6,
+.bg-white\/90 h1, .bg-white\/90 h2, .bg-white\/90 h3, .bg-white\/90 h4, .bg-white\/90 h5, .bg-white\/90 h6,
+[class*="bg-white"] h1, [class*="bg-white"] h2, [class*="bg-white"] h3, [class*="bg-white"] h4, [class*="bg-white"] h5, [class*="bg-white"] h6,
+.card-clean h1, .card-clean h2, .card-clean h3, .card-clean h4, .card-clean h5, .card-clean h6,
+.glacier-card h1, .glacier-card h2, .glacier-card h3, .glacier-card h4, .glacier-card h5, .glacier-card h6 {
+  color: #0F1B2F !important;
+}
+
+/* ---- Heading Typography ---- */
+h1, h2, h3, h4, h5, h6,
+.font-heading {
+  font-family: 'Syne', sans-serif;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+/* ---- Signature Lemon Dot on Headlines ---- */
+.dot-lemon {
+  display: inline-block;
+  width: 0.3em;
+  height: 0.3em;
+  background-color: #FFF000;
+  border-radius: 9999px;
+  margin-left: 0.08em;
+  vertical-align: baseline;
+  box-shadow: 0 0 12px rgba(255, 240, 0, 0.8);
+}
+
+/* ---- Signature Pill Button as shown in Reference Image ---- */
+.btn-lemon-pill,
+.btn-lemon {
+  background-color: #FFF000;
+  color: #0F1B2F;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  padding: 0.85rem 2rem;
+  border-radius: 9999px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 10px 24px -4px rgba(255, 240, 0, 0.6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-lemon-pill:hover,
+.btn-lemon:hover {
+  background-color: #FFE500;
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 14px 28px -4px rgba(255, 240, 0, 0.75);
+}
+
+.btn-lemon-pill:active,
+.btn-lemon:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ---- Badges ---- */
+.badge-lemon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  background-color: #FFF000;
+  color: #0F1B2F;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.badge-glacier {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  background-color: #E2F0FB;
+  color: #0F1B2F;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid #A7CEEE;
+}
+
+/* ---- Deep Navy Pill Button (like the "Book" button in top-right of ref) ---- */
+.btn-navy-pill {
+  background-color: #0F1B2F;
+  color: #FFFFFF;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+  padding: 0.65rem 1.6rem;
+  border-radius: 9999px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-navy-pill:hover {
+  background-color: #1B2C47;
+  color: #FFF000;
+  transform: translateY(-1px);
+}
+
+.btn-navy-outline {
+  background-color: transparent;
+  color: #0F1B2F;
+  border: 1.5px solid #0F1B2F;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+  padding: 0.6rem 1.4rem;
+  border-radius: 9999px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.btn-navy-outline:hover {
+  background-color: #0F1B2F;
+  color: #FFF000;
+}
+
+/* ---- Simple text link like "See the tours" in ref ---- */
+.btn-text-link {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #0F1B2F;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: color 0.2s ease;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.btn-text-link:hover {
+  color: #1B2C47;
+  text-decoration: underline;
+  text-decoration-color: #FFF000;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+/* ---- Glowing Lemon Circle Graphic behind Athlete ---- */
+.lemon-circle-glow {
+  background: radial-gradient(circle, #FFF000 65%, #FFE000 100%);
+  border-radius: 9999px;
+  box-shadow: 0 0 70px 20px rgba(255, 240, 0, 0.45);
+}
+
+/* ---- Bottom Wave / Snow-Line Curve ---- */
+.hero-curve-wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  line-height: 0;
+  transform: rotate(180deg);
+  pointer-events: none;
+}
+
+/* ---- Glacier Blue Clean Cards ---- */
+.card-clean,
+.glacier-card {
+  background: #FFFFFF;
+  border: 1px solid #D8EDF8;
+  border-radius: 1.5rem;
+  box-shadow: 0 10px 30px -10px rgba(82, 149, 227, 0.12);
+  transition: all 0.3s ease;
+}
+
+.card-clean:hover,
+.glacier-card:hover {
+  border-color: #5295E3;
+  box-shadow: 0 18px 36px -10px rgba(82, 149, 227, 0.22);
+  transform: translateY(-3px);
+}
+
+/* ---- Scroll Reveal ---- */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---- Custom Scrollbar ---- */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #EAF5FB;
+}
+::-webkit-scrollbar-thumb {
+  background: #5295E3;
+  border-radius: 9999px;
+}
+
+/* ---- Accessible Focus States ---- */
+:focus-visible {
+  outline: 2px solid #FFF000;
+  outline-offset: 2px;
+}
+
+/* ---- Reception Standee Print Optimization ---- */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #reception-standee,
+  #reception-standee * {
+    visibility: visible;
+  }
+  #reception-standee {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 600px;
+    margin: 0 auto;
+    border: 4px solid #0F1B2F !important;
+    background: #0F1B2F !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

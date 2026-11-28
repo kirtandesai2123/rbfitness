@@ -1,0 +1,10 @@
+[
+  {
+    "id": 1,
+    "email": "admin@rbfitness.com",
+    "password_hash": "$2a$10$kiy3JfTCq.FofWgUMc0V/O4zixVkUqIsv/zz6xhFZ94EitL1N6oMK",
+    "name": "Admin (Akshat Patel)",
+    "role": "admin",
+    "created_at": "2026-11-20T07:18:37.202Z"
+  }
+]

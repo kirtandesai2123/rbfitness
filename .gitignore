@@ -1,0 +1,34 @@
+# Environment and Secrets
+.env
+.env.local
+.env.*.local
+*.env
+
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Production Builds
+dist/
+build/
+
+# Legacy and Archives
+public_html/
+*.zip
+
+# System & Editor
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# System & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Uploads & Temp
+uploads/
+tmp/

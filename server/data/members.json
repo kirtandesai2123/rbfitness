@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "name": "Mr. Kirtan desai",
+    "phone": "9152575959",
+    "biometric_id": "0",
+    "email": "kirtandesai07@gmail.com",
+    "age": 22,
+    "gender": "male",
+    "address": "Gandevi, Navsari",
+    "original_join_date": "2026-11-20",
+    "notes": "",
+    "created_at": "2026-11-20T10:41:02.150Z",
+    "updated_at": "2026-11-20T10:41:02.150Z"
+  },
+  {
+    "id": 2,
+    "name": "Priyank Patel",
+    "phone": "9173082488",
+    "biometric_id": "1",
+    "email": "priyankpatel@gmail.com",
+    "age": 37,
+    "gender": "male",
+    "address": "Gandevi, Navsari",
+    "original_join_date": "2026-11-20",
+    "notes": "",
+    "created_at": "2026-11-20T11:02:32.896Z",
+    "updated_at": "2026-11-20T11:02:32.896Z"
+  },
+  {
+    "id": 3,
+    "name": "Akshat patel",
+    "phone": "7984259094",
+    "biometric_id": "3",
+    "email": "lifter_9094@rbfitness.local",
+    "age": 23,
+    "gender": "male",
+    "address": "Gandevi, Navsari",
+    "original_join_date": "2026-11-28",
+    "notes": "Self-enrolled via Reception Desk QR Code",
+    "created_at": "2026-11-28T10:34:05.750Z",
+    "updated_at": "2026-11-28T10:34:05.750Z"
+  },
+  {
+    "id": 4,
+    "name": "Tanmay patel",
+    "phone": "9152575959",
+    "biometric_id": "4",
+    "email": "lifter_5959@rbfitness.local",
+    "age": 24,
+    "gender": "male",
+    "address": "Gandevi, Navsari",
+    "original_join_date": "2026-11-28",
+    "notes": "Self-enrolled via Reception Desk QR Code",
+    "created_at": "2026-11-28T12:02:05.382Z",
+    "updated_at": "2026-11-28T12:02:05.382Z"
+  },
+  {
+    "id": 5,
+    "name": "Kirtan Desai",
+    "phone": "9876543210",
+    "biometric_id": "5",
+    "email": "lifter_3210@rbfitness.local",
+    "age": 24,
+    "gender": "male",
+    "address": "Gandevi, Navsari",
+    "original_join_date": "2026-11-28",
+    "notes": "Self-enrolled via Reception Desk QR Code",
+    "created_at": "2026-11-28T13:24:33.212Z",
+    "updated_at": "2026-11-28T13:24:33.212Z"
+  }
+]
