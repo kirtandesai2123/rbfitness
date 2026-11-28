@@ -11,9 +11,9 @@ export default function PlanCard({ plan, isPopular }) {
   return (
     <div
       ref={ref}
-      className={`reveal relative rounded-3xl p-7 flex flex-col transition-all duration-300 ${
+      className={`reveal relative rounded-3xl p-5 sm:p-7 flex flex-col transition-all duration-300 ${
         isPopular
-          ? 'bg-white border-2 border-glacier-deep shadow-xl scale-[1.03] ring-4 ring-glacier-ice'
+          ? 'bg-white border-2 border-glacier-deep shadow-xl sm:scale-[1.03] scale-100 ring-2 sm:ring-4 ring-glacier-ice'
           : 'bg-white border border-glacier-border shadow-sm hover:shadow-xl hover:border-glacier'
       }`}
     >

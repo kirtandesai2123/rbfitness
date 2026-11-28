@@ -109,48 +109,48 @@ export default function HomePage() {
   const currentPlans = planCategories[activeTab]?.plans || [];
 
   return (
-    <div className="relative overflow-x-hidden">
+    <div className="relative overflow-x-hidden pb-16 md:pb-0">
       {/* ============================================================== */}
       {/* HERO SECTION — DIRECTLY CRAFTED FROM REFERENCE IMAGE           */}
       {/* ============================================================== */}
       <section
         id="hero"
-        className="relative bg-glacier pt-32 pb-24 md:pt-40 md:pb-36 overflow-hidden select-none"
+        className="relative bg-glacier pt-28 pb-20 sm:pt-32 sm:pb-24 md:pt-40 md:pb-36 overflow-hidden select-none"
       >
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="grid lg:grid-cols-12 gap-10 items-center">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 relative z-10">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             {/* Left Content (7 cols) */}
             <div className="lg:col-span-7">
-              {/* Massive Display Title exactly like reference "First tracks." */}
-              <h1 className="font-heading font-black text-6xl sm:text-7xl md:text-8xl lg:text-[6.5rem] leading-[0.92] text-navy tracking-tight mb-8">
+              {/* Massive Display Title */}
+              <h1 className="font-heading font-black text-5xl sm:text-7xl md:text-8xl lg:text-[6.5rem] leading-[0.95] sm:leading-[0.92] text-navy tracking-tight mb-6 sm:mb-8">
                 Raw<br />
                 strength<span className="dot-lemon"></span>
               </h1>
 
               {/* Subtitle */}
-              <p className="text-base sm:text-lg md:text-xl text-navy/90 font-medium max-w-lg leading-relaxed mb-10">
+              <p className="text-base sm:text-lg md:text-xl text-navy/90 font-medium max-w-lg leading-relaxed mb-8 sm:mb-10">
                 Gandevi’s premier training floor at Atmiya Complex. Founded by <strong>Priyank Patel</strong>, powered by dedicated head coach <strong>Akshat Patel</strong>. 670+ members strong, zero gimmicks.
               </p>
 
-              {/* CTA Action Row: Glowing Lemon Pill + Deep Navy Link (as in reference image) */}
-              <div className="flex flex-wrap items-center gap-6">
-                <a href="#plans" className="btn-lemon-pill">
+              {/* CTA Action Row: Glowing Lemon Pill + Deep Navy Link */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-6">
+                <a href="#plans" className="btn-lemon-pill justify-center text-center py-4 sm:py-3.5">
                   Join the gym →
                 </a>
-                <a href="#team" className="btn-text-link">
+                <a href="#team" className="btn-text-link text-center py-2 sm:py-0">
                   Meet our team
                 </a>
               </div>
             </div>
 
-            {/* Right Visual: Athlete with Glowing Lemon Sun Circle (as in reference image) */}
-            <div className="lg:col-span-5 relative flex items-center justify-center">
-              <div className="relative w-full max-w-[420px] aspect-[4/5] flex items-center justify-center">
-                {/* The Signature Glowing Lemon Circle behind Athlete (Reference Image Motif) */}
-                <div className="w-72 h-72 sm:w-88 sm:h-88 md:w-[380px] md:h-[380px] lg:w-[420px] lg:h-[420px] lemon-circle-glow absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-0" />
+            {/* Right Visual: Athlete with Glowing Lemon Sun Circle */}
+            <div className="lg:col-span-5 relative flex items-center justify-center mt-4 lg:mt-0">
+              <div className="relative w-full max-w-[380px] sm:max-w-[420px] aspect-[4/5] flex items-center justify-center">
+                {/* The Signature Glowing Lemon Circle behind Athlete */}
+                <div className="w-60 h-60 xs:w-72 xs:h-72 sm:w-88 sm:h-88 md:w-[380px] md:h-[380px] lg:w-[420px] lg:h-[420px] lemon-circle-glow absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-0" />
 
                 {/* Coach Akshat Patel Athlete Picture Spotlight */}
-                <div className="relative z-10 w-[280px] sm:w-[320px] md:w-[340px] aspect-[4/5] rounded-[2.75rem] overflow-hidden border-4 border-white/95 shadow-2xl bg-navy-dark">
+                <div className="relative z-10 w-[260px] xs:w-[280px] sm:w-[320px] md:w-[340px] aspect-[4/5] rounded-[2.25rem] sm:rounded-[2.75rem] overflow-hidden border-4 border-white/95 shadow-2xl bg-navy-dark">
                   <img
                     src="/assets/akshat_patel.jpeg"
                     alt="Head Coach Akshat Patel at RB Fitness"
@@ -160,26 +160,26 @@ export default function HomePage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-navy-dark via-navy-dark/25 to-transparent" />
 
                   {/* Coach Badge Pill overlay */}
-                  <div className="absolute bottom-4 left-4 right-4 p-3.5 rounded-2xl bg-white/95 backdrop-blur-md border border-glacier-border shadow-lg flex items-center justify-between">
+                  <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 p-3 sm:p-3.5 rounded-2xl bg-white/95 backdrop-blur-md border border-glacier-border shadow-lg flex items-center justify-between">
                     <div>
-                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-lemon text-[10px] font-heading font-black uppercase text-navy tracking-wider shadow-sm">
+                      <span className="inline-block px-2 py-0.5 rounded-full bg-lemon text-[9px] sm:text-[10px] font-heading font-black uppercase text-navy tracking-wider shadow-sm">
                         Head Coach & Trainer
                       </span>
-                      <h4 className="font-heading font-black text-base sm:text-lg text-navy mt-1" style={{ color: '#0F1B2F' }}>
+                      <h4 className="font-heading font-black text-sm sm:text-lg text-navy mt-0.5 sm:mt-1" style={{ color: '#0F1B2F' }}>
                         Akshat Patel
                       </h4>
-                      <p className="text-[11px] font-heading font-bold text-navy/80" style={{ color: '#1B2C47' }}>
-                        Strength & Form Biomechanics Specialist
+                      <p className="text-[10px] sm:text-[11px] font-heading font-bold text-navy/80" style={{ color: '#1B2C47' }}>
+                        Strength & Form Specialist
                       </p>
                     </div>
                     <a
                       href="https://wa.me/919173082488?text=Hello%20Akshat%20Patel"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-full bg-lemon flex items-center justify-center text-navy shadow-md hover:scale-105 transition-transform"
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-lemon flex items-center justify-center text-navy shadow-md hover:scale-105 active:scale-95 transition-transform shrink-0"
                       aria-label="Direct message Akshat on WhatsApp"
                     >
-                      <FaWhatsapp size={19} />
+                      <FaWhatsapp size={18} />
                     </a>
                   </div>
                 </div>
@@ -206,16 +206,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Status Bar sitting on the Snow-White curve shelf (Reference: "● 42 cm overnight   Lifts open 08:30") */}
-      <div className="max-w-7xl mx-auto px-6 -mt-8 sm:-mt-10 relative z-30 mb-16">
-        <div className="inline-flex flex-wrap items-center gap-3 sm:gap-4 bg-white/95 backdrop-blur-md p-2 rounded-full border border-glacier-border shadow-md">
-          {/* Lemon Pill (like "● 42 cm overnight" in reference) */}
-          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lemon text-xs font-heading font-extrabold uppercase tracking-wider text-navy shadow-sm">
+      {/* Status Bar sitting on the Snow-White curve shelf */}
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 -mt-8 sm:-mt-10 relative z-30 mb-12 sm:mb-16">
+        <div className="inline-flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-4 bg-white/95 backdrop-blur-md p-3 sm:p-2 rounded-2xl sm:rounded-full border border-glacier-border shadow-md w-full sm:w-auto">
+          {/* Lemon Pill */}
+          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-lemon text-xs font-heading font-extrabold uppercase tracking-wider text-navy shadow-sm shrink-0">
             <span className="w-2 h-2 rounded-full bg-navy animate-ping" />
             670+ Active Lifters
           </span>
-          {/* Status info (like "Lifts open 08:30" in reference) */}
-          <span className="text-xs sm:text-sm font-heading font-bold text-navy px-3">
+          {/* Status info */}
+          <span className="text-xs sm:text-sm font-heading font-bold text-navy px-1 sm:px-3">
             Daily Shifts: Morning <strong>5:30 AM – 10:30 AM</strong> &nbsp;•&nbsp; Evening <strong>4:00 PM – 9:00 PM</strong>
           </span>
         </div>
@@ -319,7 +319,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {facilities.slice(0, 4).map((facility) => (
               <FacilityCard
                 key={facility.id || facility.slot}
@@ -526,8 +526,8 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Embedded Google Maps coordinates from legacy code */}
-              <div className="h-80 rounded-3xl overflow-hidden border-2 border-glacier-border shadow-xl bg-navy-dark">
+              {/* Embedded Google Maps coordinates */}
+              <div className="h-64 sm:h-80 rounded-3xl overflow-hidden border-2 border-glacier-border shadow-xl bg-navy-dark">
                 <iframe
                   title="RB Fitness Gym Gandevi Map"
                   src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3729.31029557831!2d72.99385637635147!3d20.819172794942055!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be0f31d4d10f019%3A0x2929a64c20ebbecd!2sRBFitness!5e0!3m2!1sen!2sin!4v1774346954690!5m2!1sen!2sin"
@@ -543,6 +543,37 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Floating Mobile Quick Contact Bar (1-tap WhatsApp, Call & Plans for mobile users) */}
+      <div className="md:hidden fixed bottom-3 left-3 right-3 z-40 animate-in slide-in-from-bottom-3 duration-300">
+        <div className="bg-navy/95 backdrop-blur-xl border border-white/20 rounded-2xl p-1.5 shadow-2xl flex items-center justify-between gap-1.5 text-white">
+          <a
+            href="tel:+919173082488"
+            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all text-xs font-heading font-bold text-white"
+            aria-label="Call RB Fitness Reception"
+          >
+            <FaPhoneAlt size={12} className="text-lemon" />
+            <span>Call</span>
+          </a>
+          <a
+            href="https://wa.me/919173082488?text=Hello%20RB%20Fitness%20Gandevi"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-[1.3] flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-green-600 hover:bg-green-500 active:scale-95 transition-all text-xs font-heading font-black text-white shadow-md"
+            aria-label="Chat on WhatsApp"
+          >
+            <FaWhatsapp size={15} />
+            <span>WhatsApp</span>
+          </a>
+          <a
+            href="#plans"
+            className="flex-1 flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-lemon hover:bg-lemon/90 active:scale-95 transition-all text-navy text-xs font-heading font-black shadow-md"
+            aria-label="View Membership Plans"
+          >
+            <span>Plans →</span>
+          </a>
+        </div>
+      </div>
 
       {/* Enlarged Photo Lightbox Modal */}
       {enlargedPhoto && (

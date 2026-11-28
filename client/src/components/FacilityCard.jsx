@@ -6,7 +6,7 @@ export default function FacilityCard({ facility, onEnlarge }) {
   return (
     <div
       onClick={() => onEnlarge && onEnlarge(imageUrl)}
-      className="group relative overflow-hidden rounded-2xl h-80 sm:h-96 border-2 border-glacier-300 shadow-md bg-navy-dark cursor-pointer transition-all duration-300 hover:shadow-2xl hover:border-navy hover:-translate-y-1.5"
+      className="group relative overflow-hidden rounded-2xl h-44 xs:h-52 sm:h-80 md:h-96 border-2 border-glacier-300 shadow-md bg-navy-dark cursor-pointer transition-all duration-300 hover:shadow-2xl hover:border-navy hover:-translate-y-1.5 active:scale-95"
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {

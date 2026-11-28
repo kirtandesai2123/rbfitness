@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { HiMenuAlt3, HiX } from 'react-icons/hi';
-import { FaDumbbell, FaUserCircle } from 'react-icons/fa';
+import { FaDumbbell, FaUserCircle, FaChevronRight } from 'react-icons/fa';
 import useScrollPosition from '../hooks/useScrollPosition';
 import { useAuth } from '../context/AuthContext';
 
@@ -19,6 +19,17 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const scrolled = scrollY > 30;
+
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open]);
 
   const handleNav = (href) => {
     setOpen(false);
@@ -110,9 +121,9 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Mobile Hamburger */}
+        {/* Mobile Hamburger Button with comfortable 44px touch target */}
         <button
-          className="md:hidden text-navy p-1.5"
+          className="md:hidden text-navy w-11 h-11 flex items-center justify-center rounded-xl hover:bg-glacier active:scale-95 transition-all focus:outline-none"
           onClick={() => setOpen(!open)}
           aria-label={open ? 'Close menu' : 'Open menu'}
         >
@@ -120,57 +131,65 @@ export default function Navbar() {
         </button>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer Backdrop & Menu */}
       {open && (
-        <div className="md:hidden bg-white/98 backdrop-blur-xl border-b border-glacier-border px-6 py-6 shadow-xl animate-in slide-in-from-top-3">
-          <div className="flex flex-col gap-4">
-            {NAV_LINKS.map((link) => (
-              <button
-                key={link.label}
-                onClick={() => handleNav(link.href)}
-                className="text-left font-heading font-extrabold text-lg text-navy hover:text-glacier-deep py-1"
-              >
-                {link.label}
-              </button>
-            ))}
-            <div className="pt-4 border-t border-glacier-ice flex items-center justify-between">
-              {user ? (
-                <>
-                  <Link
-                    to="/admin/dashboard"
-                    className="font-heading font-bold text-sm text-navy"
-                    onClick={() => setOpen(false)}
-                  >
-                    Open Admin Portal
-                  </Link>
-                  <button
-                    onClick={() => { logout(); setOpen(false); }}
-                    className="text-xs text-navy/60 font-bold"
-                  >
-                    Logout
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link
-                    to="/login"
-                    className="font-heading font-bold text-sm text-navy"
-                    onClick={() => setOpen(false)}
-                  >
-                    Log in
-                  </Link>
-                  <a
-                    href="#plans"
-                    onClick={(e) => { e.preventDefault(); handleNav('#plans'); }}
-                    className="btn-navy-pill text-xs"
-                  >
-                    Join Now
-                  </a>
-                </>
-              )}
+        <>
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 md:hidden animate-in fade-in duration-200"
+            onClick={() => setOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="fixed top-full left-0 right-0 z-50 md:hidden bg-white/98 backdrop-blur-2xl border-b border-glacier-border px-6 py-6 shadow-2xl animate-in slide-in-from-top-3 max-h-[85vh] overflow-y-auto">
+            <div className="flex flex-col gap-2">
+              {NAV_LINKS.map((link) => (
+                <button
+                  key={link.label}
+                  onClick={() => handleNav(link.href)}
+                  className="w-full text-left font-heading font-extrabold text-base text-navy hover:text-glacier-deep py-3 px-3 rounded-xl hover:bg-glacier active:scale-98 transition-all flex items-center justify-between"
+                >
+                  <span>{link.label}</span>
+                  <FaChevronRight size={12} className="text-navy/40" />
+                </button>
+              ))}
+              <div className="pt-4 mt-2 border-t border-glacier-ice flex items-center justify-between gap-3">
+                {user ? (
+                  <>
+                    <Link
+                      to="/admin/dashboard"
+                      className="font-heading font-bold text-sm text-navy px-3 py-2 rounded-xl bg-glacier-light"
+                      onClick={() => setOpen(false)}
+                    >
+                      Admin Portal
+                    </Link>
+                    <button
+                      onClick={() => { logout(); setOpen(false); }}
+                      className="text-xs text-navy/70 font-bold px-3 py-2"
+                    >
+                      Logout
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/login"
+                      className="font-heading font-bold text-sm text-navy px-3 py-2"
+                      onClick={() => setOpen(false)}
+                    >
+                      Admin Login
+                    </Link>
+                    <a
+                      href="#plans"
+                      onClick={(e) => { e.preventDefault(); handleNav('#plans'); }}
+                      className="btn-navy-pill text-xs py-2.5 px-5 shadow-sm"
+                    >
+                      Join Now →
+                    </a>
+                  </>
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        </>
       )}
     </nav>
   );
