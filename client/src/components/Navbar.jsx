@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { HiMenuAlt3, HiX } from 'react-icons/hi';
-import { FaDumbbell, FaUserCircle, FaChevronRight } from 'react-icons/fa';
+import { FaUserCircle, FaChevronRight } from 'react-icons/fa';
 import useScrollPosition from '../hooks/useScrollPosition';
 import { useAuth } from '../context/AuthContext';
 
@@ -20,14 +20,18 @@ export default function Navbar() {
   const navigate = useNavigate();
   const scrolled = scrollY > 30;
 
+  // Lock body scroll when mobile menu is open
   useEffect(() => {
     if (open) {
       document.body.style.overflow = 'hidden';
+      document.body.style.touchAction = 'none';
     } else {
       document.body.style.overflow = '';
+      document.body.style.touchAction = '';
     }
     return () => {
       document.body.style.overflow = '';
+      document.body.style.touchAction = '';
     };
   }, [open]);
 
@@ -46,151 +50,165 @@ export default function Navbar() {
   };
 
   return (
-    <nav
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-white/90 backdrop-blur-md shadow-sm py-3 border-b border-glacier-border'
-          : 'bg-transparent py-5'
-      }`}
-      role="navigation"
-      aria-label="Main navigation"
-    >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-        {/* Left: Official RB Fitness Brand Logo */}
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="h-10 sm:h-11 px-2 py-1 rounded-xl bg-black flex items-center justify-center shadow-md border border-white/15 group-hover:border-lemon/60 transition-all duration-200">
-            <img
-              src="/assets/logo.png"
-              alt="RB Fitness Gandevi"
-              className="h-full w-auto object-contain"
-            />
-          </div>
-          <span className="font-heading font-black text-lg sm:text-xl tracking-tight text-navy uppercase">
-            RB Fitness
-          </span>
-        </Link>
-
-        {/* Center: Clean Nav Links in Deep Navy */}
-        <ul className="hidden md:flex items-center gap-8">
-          {NAV_LINKS.map((link) => (
-            <li key={link.label}>
-              <button
-                onClick={() => handleNav(link.href)}
-                className="text-sm font-heading font-bold text-navy hover:text-navy/70 transition-colors tracking-tight"
-              >
-                {link.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        {/* Right: Admin Portal Link + Join Now */}
-        <div className="hidden md:flex items-center gap-5">
-          {user ? (
-            <div className="flex items-center gap-3">
-              <Link
-                to="/admin/dashboard"
-                className="flex items-center gap-1.5 text-xs font-heading font-extrabold uppercase tracking-wider text-navy bg-white/70 px-3 py-1.5 rounded-full border border-navy/20 hover:bg-white"
-              >
-                <FaUserCircle size={14} className="text-navy" />
-                Admin Portal
-              </Link>
-              <button
-                onClick={logout}
-                className="text-xs font-heading font-bold text-navy/70 hover:text-navy"
-              >
-                Logout
-              </button>
+    <>
+      <nav
+        className={`fixed top-0 left-0 w-full z-40 transition-all duration-300 ${
+          scrolled
+            ? 'bg-white/95 backdrop-blur-md shadow-sm py-3 border-b border-glacier-border'
+            : 'bg-transparent py-5'
+        }`}
+        role="navigation"
+        aria-label="Main navigation"
+      >
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 flex items-center justify-between">
+          {/* Left: Official RB Fitness Brand Logo */}
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <div className="h-10 sm:h-11 px-2 py-1 rounded-xl bg-black flex items-center justify-center shadow-md border border-white/15 group-hover:border-lemon/60 transition-all duration-200">
+              <img
+                src="/assets/logo.png"
+                alt="RB Fitness Gandevi"
+                className="h-full w-auto object-contain"
+              />
             </div>
-          ) : (
-            <>
+            <span className="font-heading font-black text-lg sm:text-xl tracking-tight text-navy uppercase">
+              RB Fitness
+            </span>
+          </Link>
+
+          {/* Desktop: Clean Nav Links */}
+          <ul className="hidden md:flex items-center gap-8">
+            {NAV_LINKS.map((link) => (
+              <li key={link.label}>
+                <button
+                  onClick={() => handleNav(link.href)}
+                  className="text-sm font-heading font-bold text-navy hover:text-navy/70 transition-colors tracking-tight"
+                >
+                  {link.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          {/* Desktop Right: Admin Portal Link + Join Now */}
+          <div className="hidden md:flex items-center gap-5">
+            {user ? (
+              <div className="flex items-center gap-3">
+                <Link
+                  to="/admin/dashboard"
+                  className="flex items-center gap-1.5 text-xs font-heading font-extrabold uppercase tracking-wider text-navy bg-white/70 px-3 py-1.5 rounded-full border border-navy/20 hover:bg-white"
+                >
+                  <FaUserCircle size={14} className="text-navy" />
+                  Admin Portal
+                </Link>
+                <button
+                  onClick={logout}
+                  className="text-xs font-heading font-bold text-navy/70 hover:text-navy"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="text-sm font-heading font-bold text-navy hover:underline underline-offset-4 decoration-lemon decoration-2 transition-all"
+                >
+                  Admin
+                </Link>
+                <a
+                  href="#plans"
+                  onClick={(e) => { e.preventDefault(); handleNav('#plans'); }}
+                  className="btn-navy-pill text-xs shadow-sm"
+                >
+                  Join Now
+                </a>
+              </>
+            )}
+          </div>
+
+          {/* Mobile Hamburger Button with comfortable 44px touch target */}
+          <button
+            className="md:hidden text-navy w-11 h-11 flex items-center justify-center rounded-xl bg-white/90 border border-glacier-border shadow-sm active:scale-95 transition-all focus:outline-none"
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+          >
+            <HiMenuAlt3 size={24} />
+          </button>
+        </div>
+      </nav>
+
+      {/* FULL-SCREEN 100% SOLID OPAQUE MOBILE MENU (Zero Bleed-Through, Perfectly Aligned) */}
+      {open && (
+        <div className="fixed inset-0 z-[100] md:hidden bg-white text-navy flex flex-col justify-between overflow-y-auto animate-in fade-in duration-200">
+          {/* Top Bar inside Menu */}
+          <div className="px-5 py-4 border-b border-glacier-border flex items-center justify-between bg-white shrink-0">
+            <div className="flex items-center gap-2.5">
+              <div className="h-10 px-2 py-1 rounded-xl bg-black flex items-center justify-center shadow-md border border-white/15">
+                <img src="/assets/logo.png" alt="RB Fitness Gandevi" className="h-full w-auto object-contain" />
+              </div>
+              <span className="font-heading font-black text-lg tracking-tight text-navy uppercase">
+                RB Fitness
+              </span>
+            </div>
+            <button
+              onClick={() => setOpen(false)}
+              className="w-11 h-11 rounded-xl bg-glacier-light text-navy flex items-center justify-center hover:bg-glacier active:scale-95 transition-all border border-glacier-border focus:outline-none"
+              aria-label="Close menu"
+            >
+              <HiX size={26} />
+            </button>
+          </div>
+
+          {/* Navigation Links with large, comfortable touch areas */}
+          <div className="px-6 py-6 flex-1 flex flex-col justify-center space-y-2 bg-white">
+            {NAV_LINKS.map((link) => (
+              <button
+                key={link.label}
+                onClick={() => handleNav(link.href)}
+                className="w-full text-left font-heading font-black text-2xl text-navy hover:text-glacier-deep py-3.5 px-4 rounded-2xl hover:bg-glacier-light active:bg-glacier active:scale-98 transition-all flex items-center justify-between border border-transparent hover:border-glacier-border"
+              >
+                <span>{link.label}</span>
+                <FaChevronRight size={14} className="text-navy/30" />
+              </button>
+            ))}
+          </div>
+
+          {/* Bottom Action Footer */}
+          <div className="px-6 py-6 bg-glacier-light/80 border-t border-glacier-border shrink-0 space-y-3">
+            <a
+              href="#plans"
+              onClick={(e) => { e.preventDefault(); handleNav('#plans'); }}
+              className="btn-lemon-pill w-full justify-center py-4 text-sm font-heading font-black shadow-lg text-center"
+            >
+              View Membership Plans →
+            </a>
+
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <a
+                href="https://wa.me/919173082488?text=Hello%20RB%20Fitness%20Gandevi"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 py-3 px-3 rounded-xl bg-green-600 hover:bg-green-500 text-white font-heading font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all"
+              >
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href="tel:+919173082488"
+                className="flex-1 py-3 px-3 rounded-xl bg-navy text-white font-heading font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all"
+              >
+                <span>Call Gym</span>
+              </a>
               <Link
                 to="/login"
-                className="text-sm font-heading font-bold text-navy hover:underline underline-offset-4 decoration-lemon decoration-2 transition-all"
+                onClick={() => setOpen(false)}
+                className="py-3 px-4 rounded-xl bg-white text-navy/80 hover:text-navy border border-glacier-border font-heading font-bold text-xs flex items-center justify-center active:scale-95 transition-all"
               >
                 Admin
               </Link>
-              <a
-                href="#plans"
-                onClick={(e) => { e.preventDefault(); handleNav('#plans'); }}
-                className="btn-navy-pill text-xs shadow-sm"
-              >
-                Join Now
-              </a>
-            </>
-          )}
-        </div>
-
-        {/* Mobile Hamburger Button with comfortable 44px touch target */}
-        <button
-          className="md:hidden text-navy w-11 h-11 flex items-center justify-center rounded-xl hover:bg-glacier active:scale-95 transition-all focus:outline-none"
-          onClick={() => setOpen(!open)}
-          aria-label={open ? 'Close menu' : 'Open menu'}
-        >
-          {open ? <HiX size={26} /> : <HiMenuAlt3 size={26} />}
-        </button>
-      </div>
-
-      {/* Mobile Drawer Backdrop & Menu */}
-      {open && (
-        <>
-          <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 md:hidden animate-in fade-in duration-200"
-            onClick={() => setOpen(false)}
-            aria-hidden="true"
-          />
-          <div className="fixed top-full left-0 right-0 z-50 md:hidden bg-white/98 backdrop-blur-2xl border-b border-glacier-border px-6 py-6 shadow-2xl animate-in slide-in-from-top-3 max-h-[85vh] overflow-y-auto">
-            <div className="flex flex-col gap-2">
-              {NAV_LINKS.map((link) => (
-                <button
-                  key={link.label}
-                  onClick={() => handleNav(link.href)}
-                  className="w-full text-left font-heading font-extrabold text-base text-navy hover:text-glacier-deep py-3 px-3 rounded-xl hover:bg-glacier active:scale-98 transition-all flex items-center justify-between"
-                >
-                  <span>{link.label}</span>
-                  <FaChevronRight size={12} className="text-navy/40" />
-                </button>
-              ))}
-              <div className="pt-4 mt-2 border-t border-glacier-ice flex items-center justify-between gap-3">
-                {user ? (
-                  <>
-                    <Link
-                      to="/admin/dashboard"
-                      className="font-heading font-bold text-sm text-navy px-3 py-2 rounded-xl bg-glacier-light"
-                      onClick={() => setOpen(false)}
-                    >
-                      Admin Portal
-                    </Link>
-                    <button
-                      onClick={() => { logout(); setOpen(false); }}
-                      className="text-xs text-navy/70 font-bold px-3 py-2"
-                    >
-                      Logout
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      to="/login"
-                      className="font-heading font-bold text-sm text-navy px-3 py-2"
-                      onClick={() => setOpen(false)}
-                    >
-                      Admin Login
-                    </Link>
-                    <a
-                      href="#plans"
-                      onClick={(e) => { e.preventDefault(); handleNav('#plans'); }}
-                      className="btn-navy-pill text-xs py-2.5 px-5 shadow-sm"
-                    >
-                      Join Now →
-                    </a>
-                  </>
-                )}
-              </div>
             </div>
           </div>
-        </>
+        </div>
       )}
-    </nav>
+    </>
   );
 }
