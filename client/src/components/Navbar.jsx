@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { HiMenuAlt3, HiX } from 'react-icons/hi';
-import { FaUserCircle, FaChevronRight } from 'react-icons/fa';
+import { FaUserCircle, FaChevronRight, FaWhatsapp, FaPhoneAlt } from 'react-icons/fa';
 import useScrollPosition from '../hooks/useScrollPosition';
 import { useAuth } from '../context/AuthContext';
 
@@ -171,6 +171,16 @@ export default function Navbar() {
                 <FaChevronRight size={14} className="text-navy/30" />
               </button>
             ))}
+
+            {/* Admin Link placed directly below Contact */}
+            <Link
+              to={user ? "/admin/dashboard" : "/login"}
+              onClick={() => setOpen(false)}
+              className="w-full text-left font-heading font-black text-2xl text-navy hover:text-glacier-deep py-3.5 px-4 rounded-2xl hover:bg-glacier-light active:bg-glacier active:scale-98 transition-all flex items-center justify-between border border-transparent hover:border-glacier-border"
+            >
+              <span>{user ? 'Admin Portal' : 'Admin'}</span>
+              <FaChevronRight size={14} className="text-navy/30" />
+            </Link>
           </div>
 
           {/* Bottom Action Footer */}
@@ -183,28 +193,23 @@ export default function Navbar() {
               View Membership Plans →
             </a>
 
-            <div className="flex items-center justify-between gap-3 pt-1">
+            <div className="grid grid-cols-2 gap-3 pt-1">
               <a
                 href="https://wa.me/919173082488?text=Hello%20RB%20Fitness%20Gandevi"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 py-3 px-3 rounded-xl bg-green-600 hover:bg-green-500 text-white font-heading font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all"
+                className="py-3 px-3 rounded-xl bg-green-600 hover:bg-green-500 text-white font-heading font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all"
               >
+                <FaWhatsapp size={15} />
                 <span>WhatsApp</span>
               </a>
               <a
                 href="tel:+919173082488"
-                className="flex-1 py-3 px-3 rounded-xl bg-navy text-white font-heading font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all"
+                className="py-3 px-3 rounded-xl bg-navy text-white font-heading font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all"
               >
+                <FaPhoneAlt size={12} className="text-lemon" />
                 <span>Call Gym</span>
               </a>
-              <Link
-                to="/login"
-                onClick={() => setOpen(false)}
-                className="py-3 px-4 rounded-xl bg-white text-navy/80 hover:text-navy border border-glacier-border font-heading font-bold text-xs flex items-center justify-center active:scale-95 transition-all"
-              >
-                Admin
-              </Link>
             </div>
           </div>
         </div>
