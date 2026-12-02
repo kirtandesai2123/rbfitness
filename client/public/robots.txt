@@ -1,3 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /scan-join
+Disallow: /enroll
 Sitemap: https://rbfitness.in/sitemap.xml

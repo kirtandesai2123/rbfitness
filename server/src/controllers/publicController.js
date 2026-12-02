@@ -3,8 +3,10 @@ const pool = require('../config/db');
 const { GYM_INFO, DEFAULT_FACILITIES, DEFAULT_TRAINERS, DEFAULT_PLANS } = require('../utils/constants');
 const { getPlans, getUsers, saveUsers, createMemberWithInitialPlan, getGallery } = require('../utils/fileDb');
 const { generateToken } = require('../utils/token');
+const { getQrEnrollToken } = require('../config/secrets');
+const { validateImageInput } = require('../utils/imageValidator');
 
-const QR_SECRET_TOKEN = process.env.QR_ENROLL_TOKEN || 'rb-desk-gandevi-2026';
+const QR_SECRET_TOKEN = getQrEnrollToken();
 
 exports.getGymInfo = async (_req, res, next) => {
   try {
@@ -170,6 +172,8 @@ exports.submitQREnroll = async (req, res, next) => {
       age,
       gender = 'male',
       address,
+      photo_url = '',
+      consent_accepted = false,
       plan_id = 1,
       payment_mode = 'UPI',
       utr_ref = '',
@@ -184,7 +188,14 @@ exports.submitQREnroll = async (req, res, next) => {
       });
     }
 
-    // 2. Validate essential fields
+    // 2. DPDP Act 2023 Explicit Consent Check
+    if (consent_accepted !== true && consent_accepted !== 'true') {
+      return res.status(400).json({
+        error: 'Consent is required under applicable privacy laws before submitting personal details and photograph.',
+      });
+    }
+
+    // 3. Validate essential fields
     if (!name || name.trim().length < 2) {
       return res.status(400).json({ error: 'Please enter your full name (minimum 2 characters).' });
     }
@@ -194,12 +205,22 @@ exports.submitQREnroll = async (req, res, next) => {
       return res.status(400).json({ error: 'Please enter a valid 10-digit mobile number for WhatsApp updates.' });
     }
 
-    // 3. Find selected plan template
+    // 4. Validate candidate selfie / picture (SVG/XSS blocked + strict cloud byte cap)
+    const photoCheck = validateImageInput(photo_url, {
+      maxBytes: 150 * 1024,
+      fieldLabel: 'Candidate selfie',
+    });
+    if (!photoCheck.valid) {
+      return res.status(400).json({ error: photoCheck.error });
+    }
+    const cleanPhoto = photoCheck.cleanValue;
+
+    // 5. Find selected plan template
     const plans = getPlans();
     const selectedPlan = plans.find((p) => String(p.id) === String(plan_id)) || plans[0];
     const planPrice = parseFloat(selectedPlan.default_price || selectedPlan.price || 1000);
 
-    // 4. Construct Member Notes
+    // 6. Construct Member Notes
     const cleanUtr = utr_ref ? utr_ref.trim() : '';
     const noteParts = ['Self-enrolled via Reception Desk QR Code'];
     if (cleanUtr) noteParts.push(`UTR/Ref: ${cleanUtr}`);
@@ -209,7 +230,7 @@ exports.submitQREnroll = async (req, res, next) => {
       ? email.toLowerCase().trim()
       : `lifter_${cleanPhone.slice(-4)}@rbfitness.local`;
 
-    // 5. Store atomically in Database (members + subscriptions + payments)
+    // 7. Store atomically in Database (members + subscriptions + payments) with consent audit timestamp
     const newMemberDetail = createMemberWithInitialPlan({
       name: name.trim(),
       phone: cleanPhone,
@@ -217,6 +238,9 @@ exports.submitQREnroll = async (req, res, next) => {
       age: parseInt(age, 10) || null,
       gender: gender || 'male',
       address: address ? address.trim() : 'Gandevi, Navsari',
+      photo_url: cleanPhoto,
+      consent_accepted: true,
+      consent_timestamp: new Date().toISOString(),
       plan_id: selectedPlan.id,
       agreed_price: planPrice,
       payment_mode: payment_mode || 'UPI',
@@ -232,6 +256,7 @@ exports.submitQREnroll = async (req, res, next) => {
       member_id: newMemberDetail.id,
       biometric_id: String(newMemberDetail.id), // Pure numeric ID without prefix/suffix
       name: newMemberDetail.name,
+      photo_url: newMemberDetail.photo_url || '',
       plan_name: selectedPlan.name,
       effective_due_date: newMemberDetail.effective_due_date,
     });

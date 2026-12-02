@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../config/secrets');
 
 const generateToken = (user) => {
   return jwt.sign(
@@ -9,7 +10,7 @@ const generateToken = (user) => {
       role: user.role,
       member_id: user.member_id,
     },
-    process.env.JWT_SECRET || 'rb_fitness_super_secret_jwt_key_2026_gandevi',
+    getJwtSecret(),
     {
       expiresIn: process.env.JWT_EXPIRES_IN || '7d',
     }

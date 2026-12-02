@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { HiPencil, HiTrash } from 'react-icons/hi';
 import { FaWhatsapp, FaFingerprint, FaHistory, FaBolt, FaRupeeSign, FaShieldAlt, FaCheckCircle, FaExclamationCircle, FaSpinner } from 'react-icons/fa';
 import { getWhatsAppReminder } from '../api/admin';
+import PhotoPreviewModal, { MemberProfileCell } from './PhotoPreviewModal';
 import toast from 'react-hot-toast';
 
 export default function MemberTable({ members, onEdit, onDelete, onRenew, onOpenLedger }) {
   const [loadingReminderId, setLoadingReminderId] = useState(null);
+  const [previewPhoto, setPreviewPhoto] = useState(null);
 
   const sendWhatsAppReminder = async (m) => {
     try {
@@ -35,20 +37,21 @@ export default function MemberTable({ members, onEdit, onDelete, onRenew, onOpen
       <table className="w-full text-xs text-left">
         <thead className="bg-navy text-white font-heading font-extrabold uppercase tracking-wider">
           <tr>
-            <th className="px-3.5 py-3.5 text-white">Member & Biometric ID</th>
-            <th className="px-3 py-3.5 text-white">Contact</th>
-            <th className="px-3 py-3.5 text-white">Active Plan</th>
-            <th className="px-3.5 py-3.5 text-white">Effective Due Date (MAX)</th>
-            <th className="px-3 py-3.5 text-center text-white">Renewals</th>
-            <th className="px-3 py-3.5 text-center text-white">Biometric Gate</th>
-            <th className="px-3.5 py-3.5 text-right text-white">Payment Status</th>
-            <th className="px-3.5 py-3.5 text-center text-white">Actions</th>
+            <th className="px-3.5 py-3.5 text-white whitespace-nowrap">Profile & ID</th>
+            <th className="px-3.5 py-3.5 text-white whitespace-nowrap">Member</th>
+            <th className="px-3 py-3.5 text-white whitespace-nowrap">Contact</th>
+            <th className="px-3 py-3.5 text-white whitespace-nowrap">Active Plan</th>
+            <th className="px-3.5 py-3.5 text-white whitespace-nowrap">Effective Due Date (MAX)</th>
+            <th className="px-3 py-3.5 text-center text-white whitespace-nowrap">Renewals</th>
+            <th className="px-3 py-3.5 text-center text-white whitespace-nowrap">Biometric Gate</th>
+            <th className="px-3.5 py-3.5 text-right text-white whitespace-nowrap">Payment Status</th>
+            <th className="px-3.5 py-3.5 text-center text-white whitespace-nowrap">Actions</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-glacier-200 bg-white/80">
           {members.length === 0 && (
             <tr>
-              <td colSpan={8} className="text-center py-12 text-navy/60 font-medium">
+              <td colSpan={9} className="text-center py-12 text-navy/60 font-medium">
                 No member records match your criteria. Click "Add New Member" to enroll your first lifter.
               </td>
             </tr>
@@ -59,19 +62,17 @@ export default function MemberTable({ members, onEdit, onDelete, onRenew, onOpen
 
             return (
               <tr key={m.id} className="hover:bg-glacier-100/70 transition-colors">
-                {/* 1. Member & Biometric ID */}
+                {/* 1. Profile Pic & Biometric ID */}
                 <td className="px-3.5 py-3">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-navy text-lemon shadow-sm shrink-0">
-                      {m.biometric_id || `#${m.id}`}
-                    </span>
-                    <div>
-                      <h4 className="font-heading font-black text-sm text-navy">{m.name}</h4>
-                      <span className="text-[10px] text-navy/60 font-medium">
-                        Joined: {m.original_join_date || '—'}
-                      </span>
-                    </div>
-                  </div>
+                  <MemberProfileCell member={m} onEnlarge={setPreviewPhoto} />
+                </td>
+
+                {/* 2. Member Name & Join Date */}
+                <td className="px-3.5 py-3 whitespace-nowrap">
+                  <h4 className="font-heading font-black text-sm text-navy">{m.name}</h4>
+                  <span className="text-[10px] text-navy/60 font-medium">
+                    Joined: {m.original_join_date || '—'}
+                  </span>
                 </td>
 
                 {/* 2. Contact */}
@@ -216,6 +217,11 @@ export default function MemberTable({ members, onEdit, onDelete, onRenew, onOpen
           })}
         </tbody>
       </table>
+
+      <PhotoPreviewModal
+        photo={previewPhoto}
+        onClose={() => setPreviewPhoto(null)}
+      />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { HiX } from 'react-icons/hi';
 import { FaUser, FaPhone, FaFingerprint, FaMapMarkerAlt, FaEnvelope, FaRupeeSign, FaDumbbell } from 'react-icons/fa';
 import { getPlans } from '../api/admin';
+import SelfieCapture from './SelfieCapture';
 
 export default function MemberModal({ member, onClose, onSave }) {
   const [plans, setPlans] = useState([]);
@@ -13,6 +14,7 @@ export default function MemberModal({ member, onClose, onSave }) {
     age: '',
     gender: 'male',
     address: 'Gandevi, Navsari',
+    photo_url: '',
     plan_id: 1,
     agreed_price: 1000,
     amount_paid: 1000,
@@ -49,6 +51,7 @@ export default function MemberModal({ member, onClose, onSave }) {
         age: member.age || '',
         gender: member.gender || 'male',
         address: member.address || '',
+        photo_url: member.photo_url || '',
         notes: member.notes || '',
       });
     }
@@ -231,6 +234,15 @@ export default function MemberModal({ member, onClose, onSave }) {
                   className="w-full bg-white pl-8 pr-3 py-2 text-sm text-navy border border-glacier-300 rounded-xl focus:ring-2 focus:ring-lemon outline-none"
                 />
               </div>
+            </div>
+
+            {/* Candidate Selfie / Photo */}
+            <div className="col-span-2">
+              <SelfieCapture
+                compact
+                value={form.photo_url || ''}
+                onChange={(photo) => setForm((prev) => ({ ...prev, photo_url: photo }))}
+              />
             </div>
           </div>
 

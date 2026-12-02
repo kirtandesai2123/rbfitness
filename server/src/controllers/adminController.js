@@ -22,6 +22,7 @@ const {
   generateWhatsAppRenewalPrompt,
   getDueRenewalPrompts,
 } = require('../utils/whatsappHelper');
+const { validateImageInput } = require('../utils/imageValidator');
 
 // -------------------------------------------------------------
 // 1. DASHBOARD METRICS
@@ -117,12 +118,21 @@ exports.createMember = async (req, res, next) => {
       age,
       gender,
       address,
+      photo_url = '',
       plan_id = 1,
       agreed_price,
       payment_mode = 'UPI',
       amount_paid,
       notes,
     } = req.body;
+
+    const photoCheck = validateImageInput(photo_url, {
+      maxBytes: 150 * 1024,
+      fieldLabel: 'Member photo',
+    });
+    if (!photoCheck.valid) {
+      return res.status(400).json({ error: photoCheck.error });
+    }
 
     const newMemberDetail = createMemberWithInitialPlan({
       name,
@@ -132,6 +142,7 @@ exports.createMember = async (req, res, next) => {
       age,
       gender,
       address,
+      photo_url: photoCheck.cleanValue,
       plan_id,
       agreed_price,
       payment_mode,
@@ -151,13 +162,25 @@ exports.createMember = async (req, res, next) => {
 exports.updateMember = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { name, phone, biometric_id, email, age, gender, address, notes } = req.body;
+    const { name, phone, biometric_id, email, age, gender, address, photo_url, notes } = req.body;
 
     const members = getMembers();
     const idx = members.findIndex((m) => String(m.id) === String(id));
 
     if (idx === -1) {
       return res.status(404).json({ error: 'Member not found.' });
+    }
+
+    let resolvedPhoto = members[idx].photo_url;
+    if (photo_url !== undefined) {
+      const photoCheck = validateImageInput(photo_url, {
+        maxBytes: 150 * 1024,
+        fieldLabel: 'Member photo',
+      });
+      if (!photoCheck.valid) {
+        return res.status(400).json({ error: photoCheck.error });
+      }
+      resolvedPhoto = photoCheck.cleanValue;
     }
 
     members[idx] = {
@@ -169,6 +192,7 @@ exports.updateMember = async (req, res, next) => {
       age: age ? parseInt(age, 10) : members[idx].age,
       gender: gender || members[idx].gender,
       address: address !== undefined ? address.trim() : members[idx].address,
+      photo_url: resolvedPhoto,
       notes: notes !== undefined ? notes : members[idx].notes,
       updated_at: new Date().toISOString(),
     };
@@ -363,7 +387,14 @@ exports.updateGallerySlot = async (req, res, next) => {
     if (!image_url) {
       return res.status(400).json({ error: 'Image URL or image data is required' });
     }
-    const updated = updateGallerySlot(slot, { image_url, title });
+    const imageCheck = validateImageInput(image_url, {
+      maxBytes: 500 * 1024,
+      fieldLabel: 'Gallery photo',
+    });
+    if (!imageCheck.valid) {
+      return res.status(400).json({ error: imageCheck.error });
+    }
+    const updated = updateGallerySlot(slot, { image_url: imageCheck.cleanValue, title });
     res.json({
       success: true,
       message: `Gym photo #${slot} successfully updated!`,

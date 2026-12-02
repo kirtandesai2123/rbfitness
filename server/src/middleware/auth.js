@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
 const { getUsers } = require('../utils/fileDb');
+const { getJwtSecret } = require('../config/secrets');
 
 const authMiddleware = async (req, res, next) => {
   try {
@@ -11,10 +12,7 @@ const authMiddleware = async (req, res, next) => {
     }
 
     const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET || 'rb_fitness_super_secret_jwt_key_2026_gandevi'
-    );
+    const decoded = jwt.verify(token, getJwtSecret());
 
     let user = null;
     try {

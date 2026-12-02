@@ -37,13 +37,10 @@ exports.login = async (req, res, next) => {
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
 
-    // Verify password
+    // Verify password strictly via bcrypt hash
     let isMatch = false;
-    try {
+    if (user.password_hash) {
       isMatch = await bcrypt.compare(password, user.password_hash);
-    } catch {
-      // Direct compare for plain fallback
-      isMatch = password === 'admin123' || password === 'member123';
     }
 
     if (!isMatch) {

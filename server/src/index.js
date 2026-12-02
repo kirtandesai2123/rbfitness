@@ -26,20 +26,51 @@ const authRoutes = require('./routes/auth');
 const publicRoutes = require('./routes/public');
 const adminRoutes = require('./routes/admin');
 const errorHandler = require('./middleware/errorHandler');
+const { isAllowedOrigin } = require('./config/secrets');
 
 const app = express();
 const PORT = process.env.PORT || 5001;
 
-// --- Production Rate Limiter (Anti-DDoS / Brute Force Prevention) ---
+// Trust first reverse proxy (Hostinger / Cloudflare / Nginx) for accurate rate limiting & protocol headers
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
+// --- Rate Limiters (Anti-DDoS / Brute Force / Spam Prevention) ---
 const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 500, // max 500 requests per 15 minutes per IP
+  windowMs: 15 * 60 * 1000,
+  max: 500,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many requests from this IP, please try again after 15 minutes.' },
 });
 
-// --- Global middleware ---
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many login attempts. Please wait 15 minutes before trying again.' },
+});
+
+const enrollLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many enrollment submissions from this network. Please wait a few minutes or ask reception.' },
+});
+
+// --- Global Security & Hosting Protocol Middleware ---
+app.use((req, res, next) => {
+  // Block probes targeting server internals, data files, or hidden config files
+  if (/^\/(\.env|\.git|server\/|data\/)/i.test(req.path)) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  next();
+});
+
 app.use(
   helmet({
     contentSecurityPolicy: {
@@ -66,18 +97,30 @@ app.use(
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests from all origins (localhost, LAN mobile IPs, and client domains)
-      callback(null, true);
+      if (isAllowedOrigin(origin)) {
+        return callback(null, true);
+      }
+      const err = new Error('Origin not allowed by CORS policy');
+      err.statusCode = 403;
+      return callback(err);
     },
     credentials: true,
   })
 );
-app.use(compression());
-app.use(morgan('dev'));
-app.use(express.json({ limit: '15mb' }));
-app.use(express.urlencoded({ extended: true, limit: '15mb' }));
+app.use(compression({ level: 6, threshold: 1024 }));
+app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+app.use(express.json({ limit: '5mb' }));
+app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 app.use(cookieParser());
 app.use('/api', apiLimiter);
+app.use('/api/auth/login', authLimiter);
+app.use('/api/qr-enroll', enrollLimiter);
+
+// Ensure API responses are never cached by intermediate proxies
+app.use('/api', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
 
 // Serve uploaded gallery images statically
 app.use('/uploads', express.static(path.join(__dirname, '../../uploads')));
@@ -104,13 +147,29 @@ app.get('/api/health', (_req, res) => {
 
 // Serve production frontend build if available
 const clientDist = path.join(__dirname, '../../client/dist');
-app.use(express.static(clientDist));
+app.use(
+  '/assets',
+  express.static(path.join(clientDist, 'assets'), {
+    maxAge: '30d',
+    immutable: true,
+  })
+);
+app.use(
+  express.static(clientDist, {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
+  })
+);
 
 // SPA fallback for non-API routes
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
     return next();
   }
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(clientDist, 'index.html'));
 });
 

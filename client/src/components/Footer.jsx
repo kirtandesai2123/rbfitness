@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { FaInstagram, FaFacebookF, FaPhoneAlt, FaWhatsapp, FaMapMarkerAlt, FaClock } from 'react-icons/fa';
 
 export default function Footer() {
@@ -88,8 +89,16 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/80">
           <p>© {new Date().getFullYear()} RB Fitness Gandevi. All rights reserved.</p>
+          <div className="flex items-center gap-4 text-white/75 font-medium">
+            <Link to="/privacy-policy" className="hover:text-lemon underline-offset-4 hover:underline transition-colors">
+              Privacy Policy
+            </Link>
+            <Link to="/terms" className="hover:text-lemon underline-offset-4 hover:underline transition-colors">
+              Terms &amp; Conditions
+            </Link>
+          </div>
           <p className="font-heading font-semibold text-lemon">
-            Founder & Director: Priyank Patel • Head Coach: Akshat Patel
+            Founder &amp; Director: Priyank Patel • Head Coach: Akshat Patel
           </p>
         </div>
       </div>

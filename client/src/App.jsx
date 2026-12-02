@@ -10,6 +10,7 @@ import DashboardPage from './pages/admin/DashboardPage';
 import MembersPage from './pages/admin/MembersPage';
 import GalleryManagerPage from './pages/admin/GalleryManagerPage';
 import QREnrollPage from './pages/QREnrollPage';
+import LegalPage from './pages/LegalPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
@@ -21,6 +22,8 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/scan-join" element={<QREnrollPage />} />
         <Route path="/enroll" element={<QREnrollPage />} />
+        <Route path="/privacy-policy" element={<LegalPage defaultTab="privacy" />} />
+        <Route path="/terms" element={<LegalPage defaultTab="terms" />} />
 
         {/* Admin routes */}
         <Route

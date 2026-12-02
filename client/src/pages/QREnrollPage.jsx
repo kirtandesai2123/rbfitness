@@ -17,6 +17,7 @@ import {
   FaCheck
 } from 'react-icons/fa';
 import toast from 'react-hot-toast';
+import SelfieCapture from '../components/SelfieCapture';
 
 export default function QREnrollPage() {
   const [searchParams] = useSearchParams();
@@ -35,6 +36,8 @@ export default function QREnrollPage() {
     age: '24',
     gender: 'male',
     address: 'Gandevi, Navsari',
+    photo_url: '',
+    consent_accepted: false,
     plan_id: 2, // Default to popular Quarterly pack
     payment_mode: 'UPI',
     utr_ref: '',
@@ -98,6 +101,20 @@ export default function QREnrollPage() {
     const cleanPhone = formData.phone ? formData.phone.replace(/[^0-9]/g, '') : '';
     if (cleanPhone.length < 10) {
       const msg = 'Please enter a valid 10-digit mobile number for WhatsApp updates';
+      setFormError(msg);
+      toast.error(msg);
+      return;
+    }
+
+    if (!formData.photo_url) {
+      const msg = 'Please capture or upload a candidate selfie photo before completing registration';
+      setFormError(msg);
+      toast.error(msg);
+      return;
+    }
+
+    if (!formData.consent_accepted) {
+      const msg = 'Please read and accept the Privacy Policy & Data Consent notice before submitting';
       setFormError(msg);
       toast.error(msg);
       return;
@@ -204,9 +221,19 @@ export default function QREnrollPage() {
             <div className="p-1.5 rounded-2xl bg-black border border-white/15 shadow-md">
               <img src="/assets/logo.png" alt="RB Fitness" className="h-12 w-auto object-contain mx-auto" />
             </div>
-            <div className="w-14 h-14 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-2xl shadow-inner mt-1">
-              <FaCheckCircle />
-            </div>
+            {(enrolledResult.photo_url || formData.photo_url) ? (
+              <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-lemon shadow-lg mt-1 relative">
+                <img
+                  src={enrolledResult.photo_url || formData.photo_url}
+                  alt={enrolledResult.name || formData.name}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            ) : (
+              <div className="w-14 h-14 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-2xl shadow-inner mt-1">
+                <FaCheckCircle />
+              </div>
+            )}
           </div>
 
           <div>
@@ -406,6 +433,18 @@ export default function QREnrollPage() {
                   className="w-full bg-glacier-light/40 border border-glacier-border rounded-xl px-4 py-3 text-sm text-navy focus:ring-2 focus:ring-lemon focus:border-navy outline-none font-medium"
                 />
               </div>
+
+              {/* Candidate Selfie / Picture */}
+              <div className="sm:col-span-2 pt-1">
+                <SelfieCapture
+                  required
+                  value={formData.photo_url}
+                  onChange={(photo) => {
+                    setFormData((prev) => ({ ...prev, photo_url: photo }));
+                    if (formError) setFormError(null);
+                  }}
+                />
+              </div>
             </div>
           </div>
 
@@ -544,6 +583,37 @@ export default function QREnrollPage() {
                 />
               </div>
             </div>
+          </div>
+
+          {/* SECTION 4: DPDP ACT 2023 CONSENT & LEGAL NOTICE */}
+          <div className="p-4 sm:p-5 rounded-2xl bg-glacier-light/60 border border-glacier-border space-y-2.5">
+            {Number(formData.age) > 0 && Number(formData.age) < 18 && (
+              <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold">
+                Under-18 Notice: Guardian / parent consent is required for members under 18 years of age.
+              </div>
+            )}
+            <label className="flex items-start gap-3 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={formData.consent_accepted}
+                onChange={(e) => {
+                  setFormData((prev) => ({ ...prev, consent_accepted: e.target.checked }));
+                  if (formError) setFormError(null);
+                }}
+                className="mt-0.5 w-5 h-5 rounded border-2 border-navy text-navy focus:ring-lemon shrink-0 accent-navy cursor-pointer"
+              />
+              <span className="text-xs text-navy/85 leading-relaxed font-medium">
+                I consent to <strong>RB Fitness Gandevi</strong> collecting and storing my personal details and compressed selfie photograph solely for gym membership verification, biometric gate access, and WhatsApp fee renewal reminders, in accordance with the{' '}
+                <Link to="/privacy-policy" target="_blank" className="text-glacier-deep font-bold underline hover:text-navy">
+                  Privacy Policy
+                </Link>{' '}
+                and{' '}
+                <Link to="/terms" target="_blank" className="text-glacier-deep font-bold underline hover:text-navy">
+                  Terms &amp; Conditions
+                </Link>
+                .
+              </span>
+            </label>
           </div>
 
           {/* Prominent Error Banner Before Submit */}

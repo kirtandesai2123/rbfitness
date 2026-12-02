@@ -75,16 +75,25 @@ export default function LedgerModal({ memberId, onClose, onRefresh }) {
       <div className="glacier-card rounded-3xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto border-2 border-glacier-300">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-glacier-300 bg-navy text-white rounded-t-3xl">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="badge-lemon text-[10px]">APPEND-ONLY RENEWAL LEDGER</span>
-              <span className="px-2 py-0.5 rounded-full bg-white/20 text-white font-mono text-[10px] font-bold">
-                {member?.biometric_id || 'ID'}
-              </span>
+          <div className="flex items-center gap-3.5">
+            {member?.photo_url && (
+              <img
+                src={member.photo_url}
+                alt={member.name}
+                className="w-12 h-12 rounded-2xl object-cover border-2 border-lemon shadow-md shrink-0"
+              />
+            )}
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="badge-lemon text-[10px]">APPEND-ONLY RENEWAL LEDGER</span>
+                <span className="px-2 py-0.5 rounded-full bg-white/20 text-white font-mono text-[10px] font-bold">
+                  {member?.biometric_id || 'ID'}
+                </span>
+              </div>
+              <h2 className="font-heading font-black text-xl text-white">
+                {member?.name || 'Member'} — Complete Membership & Payment Ledger
+              </h2>
             </div>
-            <h2 className="font-heading font-black text-xl text-white">
-              {member?.name || 'Member'} — Complete Membership & Payment Ledger
-            </h2>
           </div>
           <button
             onClick={onClose}

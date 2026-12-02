@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getAdminGallery, updateAdminGallerySlot } from '../../api/admin';
+import { compressElementForCloud } from '../../utils/imageCompressor';
 import { FaImage, FaUpload, FaCheck, FaArrowLeft, FaDatabase, FaEye, FaSyncAlt } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 
@@ -72,33 +73,17 @@ export default function GalleryManagerPage() {
     reader.onload = (event) => {
       const img = new Image();
       img.onload = () => {
-        // Compress/resize if oversized
-        const canvas = document.createElement('canvas');
-        const MAX_WIDTH = 1400;
-        const MAX_HEIGHT = 1400;
-        let width = img.width;
-        let height = img.height;
+        const { dataUrl, byteSize, format } = compressElementForCloud(img, img.width, img.height, {
+          maxDimension: 1200,
+          targetBytes: 180 * 1024,
+          initialQuality: 0.82,
+          minQuality: 0.55,
+        });
 
-        if (width > height) {
-          if (width > MAX_WIDTH) {
-            height *= MAX_WIDTH / width;
-            width = MAX_WIDTH;
-          }
-        } else {
-          if (height > MAX_HEIGHT) {
-            width *= MAX_HEIGHT / height;
-            height = MAX_HEIGHT;
-          }
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
-
-        setSlotUrl(compressedDataUrl);
-        toast.success(`Photo loaded for Picture ${selectedSlot}! Click "Update Picture" to save.`);
+        setSlotUrl(dataUrl);
+        toast.success(
+          `Photo optimized for cloud (${format} • ${Math.max(1, Math.round(byteSize / 1024))} KB)! Click "Update Picture" to save.`
+        );
       };
       img.src = event.target.result;
     };

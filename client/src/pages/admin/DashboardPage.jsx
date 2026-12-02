@@ -4,6 +4,7 @@ import { getDashboard, getMembers, createMember, getWhatsAppReminder } from '../
 import { FaUsers, FaUserCheck, FaUserClock, FaRupeeSign, FaUserPlus, FaDatabase, FaArrowRight, FaReceipt, FaFingerprint, FaBolt, FaWhatsapp, FaQrcode, FaImage } from 'react-icons/fa';
 import MemberModal from '../../components/MemberModal';
 import QRCodeModal from '../../components/QRCodeModal';
+import PhotoPreviewModal, { MemberProfileCell } from '../../components/PhotoPreviewModal';
 import toast from 'react-hot-toast';
 
 export default function DashboardPage() {
@@ -20,6 +21,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [qrModalOpen, setQrModalOpen] = useState(false);
+  const [previewPhoto, setPreviewPhoto] = useState(null);
 
   const loadData = async () => {
     try {
@@ -192,23 +194,24 @@ export default function DashboardPage() {
             </Link>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-2xl border border-glacier-200">
             <table className="w-full text-sm text-left">
-              <thead className="bg-navy text-white text-xs font-heading font-extrabold uppercase">
+              <thead className="bg-navy text-white text-xs font-heading font-extrabold uppercase tracking-wider">
                 <tr>
-                  <th className="px-4 py-3 rounded-l-xl text-white">Member & Bio ID</th>
-                  <th className="px-4 py-3 text-white">Phone</th>
-                  <th className="px-4 py-3 text-white">Current Plan</th>
-                  <th className="px-4 py-3 text-white">MAX Expiry Date</th>
-                  <th className="px-4 py-3 text-white">Renewals</th>
-                  <th className="px-4 py-3 text-center text-white">Gate Access</th>
-                  <th className="px-4 py-3 rounded-r-xl text-center text-white">WhatsApp Prompt</th>
+                  <th className="px-4 py-3.5 text-white whitespace-nowrap">Profile & ID</th>
+                  <th className="px-4 py-3.5 text-white whitespace-nowrap">Member</th>
+                  <th className="px-4 py-3.5 text-white whitespace-nowrap">Phone</th>
+                  <th className="px-4 py-3.5 text-white whitespace-nowrap">Current Plan</th>
+                  <th className="px-4 py-3.5 text-white whitespace-nowrap">MAX Expiry Date</th>
+                  <th className="px-4 py-3.5 text-center text-white whitespace-nowrap">Renewals</th>
+                  <th className="px-4 py-3.5 text-center text-white whitespace-nowrap">Gate Access</th>
+                  <th className="px-4 py-3.5 text-center text-white whitespace-nowrap">WhatsApp Prompt</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-glacier-200">
+              <tbody className="divide-y divide-glacier-200 bg-white/80">
                 {members.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="text-center py-8 text-navy/60 font-medium">
+                    <td colSpan={8} className="text-center py-8 text-navy/60 font-medium">
                       No members registered yet. Click "Add Member" above to create the first record.
                     </td>
                   </tr>
@@ -216,22 +219,27 @@ export default function DashboardPage() {
                 {members.map((m) => (
                   <tr key={m.id} className="hover:bg-glacier-100/60 transition-colors">
                     <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-navy text-lemon">
-                          {m.biometric_id || `#${m.id}`}
-                        </span>
-                        <span className="font-bold text-navy">{m.name}</span>
-                      </div>
+                      <MemberProfileCell member={m} onEnlarge={setPreviewPhoto} />
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-navy/80 font-medium">{m.phone || '—'}</td>
-                    <td className="px-4 py-3.5 text-xs font-semibold text-glacier-800">{m.active_plan_name || 'Standard'}</td>
-                    <td className="px-4 py-3.5 text-xs text-navy/90 font-bold">
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <span className="font-heading font-bold text-navy block">{m.name}</span>
+                      <span className="text-[10px] text-navy/55 font-medium">
+                        Joined: {m.original_join_date || '—'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3.5 text-xs text-navy/80 font-medium whitespace-nowrap">
+                      {m.phone || '—'}
+                    </td>
+                    <td className="px-4 py-3.5 text-xs font-semibold text-glacier-800 whitespace-nowrap">
+                      {m.active_plan_name || 'Standard'}
+                    </td>
+                    <td className="px-4 py-3.5 text-xs text-navy/90 font-bold whitespace-nowrap">
                       {m.effective_due_date ? new Date(m.effective_due_date).toLocaleDateString('en-IN') : '—'}
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-bold text-navy">
+                    <td className="px-4 py-3.5 text-xs font-bold text-navy text-center whitespace-nowrap">
                       {m.renewal_count || 0} {m.renewal_count === 1 ? 'renewal' : 'renewals'}
                     </td>
-                    <td className="px-4 py-3.5 text-center">
+                    <td className="px-4 py-3.5 text-center whitespace-nowrap">
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-heading font-bold uppercase border ${
                           m.effective_status === 'active'
@@ -242,10 +250,10 @@ export default function DashboardPage() {
                         {m.effective_status === 'active' ? '● Unlocked' : '● Blocked'}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 text-center">
+                    <td className="px-4 py-3.5 text-center whitespace-nowrap">
                       <button
                         onClick={() => handleWhatsAppPrompt(m)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-600 text-white text-[11px] font-heading font-extrabold uppercase hover:bg-green-700 transition-colors shadow-sm"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-600 text-white text-[11px] font-heading font-extrabold uppercase hover:bg-green-700 transition-colors shadow-sm"
                         title={`Prompt fee renewal via WhatsApp (${m.active_plan_name || 'Current Plan'})`}
                       >
                         <FaWhatsapp size={13} />
@@ -294,6 +302,11 @@ export default function DashboardPage() {
       {qrModalOpen && (
         <QRCodeModal onClose={() => setQrModalOpen(false)} />
       )}
+
+      <PhotoPreviewModal
+        photo={previewPhoto}
+        onClose={() => setPreviewPhoto(null)}
+      />
     </div>
   );
 }

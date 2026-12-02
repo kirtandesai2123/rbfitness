@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { FaShieldAlt } from 'react-icons/fa';
 
 export default function CookieBanner() {
@@ -32,19 +33,27 @@ export default function CookieBanner() {
             <p className="text-white/80 leading-relaxed font-medium">
               RB Fitness uses local storage to maintain session tokens and Biometric ID verification in Gandevi.
             </p>
-            <div className="flex items-center gap-2 mt-3">
+            <div className="flex flex-wrap items-center gap-3 mt-3">
               <button
                 onClick={handleAccept}
                 className="px-3.5 py-1.5 rounded-lg bg-lemon text-navy text-[11px] font-heading font-black uppercase tracking-wider hover:bg-yellow-300 transition-colors shadow-sm"
               >
-                Accept & Continue
+                Accept &amp; Continue
               </button>
-              <button
-                onClick={() => setShowPrivacy(true)}
-                className="text-[11px] text-white/70 hover:text-white underline font-medium"
+              <Link
+                to="/privacy-policy"
+                onClick={handleAccept}
+                className="text-[11px] text-white/80 hover:text-lemon underline font-medium"
               >
                 Privacy Policy
-              </button>
+              </Link>
+              <Link
+                to="/terms"
+                onClick={handleAccept}
+                className="text-[11px] text-white/80 hover:text-lemon underline font-medium"
+              >
+                Terms
+              </Link>
             </div>
           </div>
         </div>
