@@ -1,23 +1,5 @@
 const { validationResult } = require('express-validator');
-const pool = require('../config/db');
-const {
-  getMembers,
-  saveMembers,
-  getSubscriptions,
-  saveSubscriptions,
-  getPayments,
-  savePayments,
-  getPlans,
-  getDecoratedMembersList,
-  getMemberDetail,
-  getNextBiometricId,
-  createMemberWithInitialPlan,
-  renewMemberSubscription,
-  addSubscriptionPayment,
-  getDashboardMetrics,
-  getGallery,
-  updateGallerySlot,
-} = require('../utils/fileDb');
+const dataStore = require('../utils/dataStore');
 const { calculateRenewalDates } = require('../utils/subscriptionEngine');
 const {
   generateWhatsAppRenewalPrompt,
@@ -30,19 +12,7 @@ const { validateImageInput } = require('../utils/imageValidator');
 // -------------------------------------------------------------
 exports.getDashboard = async (_req, res, next) => {
   try {
-    // Try PostgreSQL
-    try {
-      const membersCountRes = await pool.query('SELECT COUNT(*) AS total FROM members');
-      const paymentsSumRes = await pool.query('SELECT COALESCE(SUM(amount), 0) AS revenue FROM payments');
-
-      if (membersCountRes.rows[0]) {
-        // Fall through or build full sql
-      }
-    } catch (e) {
-      // Postgres offline, use fileDb
-    }
-
-    const metrics = getDashboardMetrics();
+    const metrics = await dataStore.getDashboardMetrics();
     res.json(metrics);
   } catch (err) {
     next(err);
@@ -65,7 +35,7 @@ exports.getMembers = async (req, res, next) => {
     const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
     const offset = (pageNum - 1) * limitNum;
 
-    const decorated = getDecoratedMembersList({ search, statusFilter: status });
+    const decorated = await dataStore.getDecoratedMembersList({ search, statusFilter: status });
     const total = decorated.length;
     const paginated = decorated.slice(offset, offset + limitNum);
 
@@ -88,7 +58,7 @@ exports.getMembers = async (req, res, next) => {
 // -------------------------------------------------------------
 exports.getNextMemberId = async (_req, res, next) => {
   try {
-    res.json({ next_biometric_id: getNextBiometricId() });
+    res.json({ next_biometric_id: await dataStore.getNextBiometricId() });
   } catch (err) {
     next(err);
   }
@@ -100,7 +70,7 @@ exports.getNextMemberId = async (_req, res, next) => {
 exports.getMember = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const detail = getMemberDetail(id);
+    const detail = await dataStore.getMemberDetail(id);
 
     if (!detail) {
       return res.status(404).json({ error: 'Member not found.' });
@@ -146,7 +116,7 @@ exports.createMember = async (req, res, next) => {
       return res.status(400).json({ error: photoCheck.error });
     }
 
-    const newMemberDetail = createMemberWithInitialPlan({
+    const newMemberDetail = await dataStore.createMemberWithInitialPlan({
       name,
       phone,
       biometric_id,
@@ -176,14 +146,7 @@ exports.updateMember = async (req, res, next) => {
     const { id } = req.params;
     const { name, phone, biometric_id, email, age, gender, address, photo_url, notes } = req.body;
 
-    const members = getMembers();
-    const idx = members.findIndex((m) => String(m.id) === String(id));
-
-    if (idx === -1) {
-      return res.status(404).json({ error: 'Member not found.' });
-    }
-
-    let resolvedPhoto = members[idx].photo_url;
+    let resolvedPhoto;
     if (photo_url !== undefined) {
       const photoCheck = validateImageInput(photo_url, {
         maxBytes: 150 * 1024,
@@ -195,22 +158,23 @@ exports.updateMember = async (req, res, next) => {
       resolvedPhoto = photoCheck.cleanValue;
     }
 
-    members[idx] = {
-      ...members[idx],
-      name: name !== undefined ? name.trim() : members[idx].name,
-      phone: phone !== undefined ? phone.trim() : members[idx].phone,
-      biometric_id: biometric_id !== undefined ? biometric_id.trim() : members[idx].biometric_id,
-      email: email !== undefined ? email.trim() : members[idx].email,
-      age: age ? parseInt(age, 10) : members[idx].age,
-      gender: gender || members[idx].gender,
-      address: address !== undefined ? address.trim() : members[idx].address,
+    const updated = await dataStore.updateMemberProfile(id, {
+      name,
+      phone,
+      biometric_id,
+      email,
+      age,
+      gender,
+      address,
       photo_url: resolvedPhoto,
-      notes: notes !== undefined ? notes : members[idx].notes,
-      updated_at: new Date().toISOString(),
-    };
+      notes,
+    });
 
-    saveMembers(members);
-    res.json(getMemberDetail(id));
+    if (!updated) {
+      return res.status(404).json({ error: 'Member not found.' });
+    }
+
+    res.json(updated);
   } catch (err) {
     next(err);
   }
@@ -222,24 +186,11 @@ exports.updateMember = async (req, res, next) => {
 exports.deleteMember = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const members = getMembers();
-    const filteredMembers = members.filter((m) => String(m.id) !== String(id));
+    const deleted = await dataStore.deleteMemberById(id);
 
-    if (filteredMembers.length === members.length) {
+    if (!deleted) {
       return res.status(404).json({ error: 'Member not found.' });
     }
-
-    saveMembers(filteredMembers);
-
-    // Cascade delete subscriptions
-    const subscriptions = getSubscriptions();
-    const filteredSubs = subscriptions.filter((s) => String(s.member_id) !== String(id));
-    saveSubscriptions(filteredSubs);
-
-    // Cascade delete payments
-    const payments = getPayments();
-    const filteredPayments = payments.filter((p) => String(p.member_id) !== String(id));
-    savePayments(filteredPayments);
 
     res.json({ message: 'Member and renewal history deleted successfully.' });
   } catch (err) {
@@ -255,10 +206,10 @@ exports.previewRenewal = async (req, res, next) => {
     const { id } = req.params;
     const { plan_id = 1, continue_from_last_expiry = false } = req.query;
 
-    const detail = getMemberDetail(id);
+    const detail = await dataStore.getMemberDetail(id);
     if (!detail) return res.status(404).json({ error: 'Member not found.' });
 
-    const plans = getPlans();
+    const plans = await dataStore.getPlans();
     const plan = plans.find((p) => String(p.id) === String(plan_id)) || plans[0];
 
     const continueGrace = continue_from_last_expiry === 'true' || continue_from_last_expiry === true;
@@ -302,7 +253,7 @@ exports.renewMember = async (req, res, next) => {
       notes = '',
     } = req.body;
 
-    const result = renewMemberSubscription({
+    const result = await dataStore.renewMemberSubscription({
       member_id: id,
       plan_id,
       agreed_price,
@@ -327,7 +278,7 @@ exports.addPayment = async (req, res, next) => {
     const { id } = req.params; // subscription_id
     const { amount, payment_mode = 'UPI', notes = '' } = req.body;
 
-    const result = addSubscriptionPayment({
+    const result = await dataStore.addSubscriptionPayment({
       subscription_id: id,
       amount,
       payment_mode,
@@ -343,8 +294,12 @@ exports.addPayment = async (req, res, next) => {
 // -------------------------------------------------------------
 // 10. GET PLANS LIST
 // -------------------------------------------------------------
-exports.getPlans = async (_req, res) => {
-  res.json(getPlans());
+exports.getPlans = async (_req, res, next) => {
+  try {
+    res.json(await dataStore.getPlans());
+  } catch (err) {
+    next(err);
+  }
 };
 
 // -------------------------------------------------------------
@@ -353,7 +308,7 @@ exports.getPlans = async (_req, res) => {
 exports.getMemberWhatsAppReminder = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const member = getMemberDetail(id);
+    const member = await dataStore.getMemberDetail(id);
     if (!member) {
       return res.status(404).json({ error: 'Member record not found' });
     }
@@ -371,7 +326,7 @@ exports.getMemberWhatsAppReminder = async (req, res, next) => {
 exports.getDueWhatsAppReminders = async (req, res, next) => {
   try {
     const { days = 'all' } = req.query;
-    const reminders = getDueRenewalPrompts(days);
+    const reminders = await getDueRenewalPrompts(days);
     res.json({
       count: reminders.length,
       reminders,
@@ -386,7 +341,7 @@ exports.getDueWhatsAppReminders = async (req, res, next) => {
 // -------------------------------------------------------------
 exports.getGallery = async (_req, res, next) => {
   try {
-    res.json(getGallery());
+    res.json(await dataStore.getGallery());
   } catch (err) {
     next(err);
   }
@@ -406,12 +361,12 @@ exports.updateGallerySlot = async (req, res, next) => {
     if (!imageCheck.valid) {
       return res.status(400).json({ error: imageCheck.error });
     }
-    const updated = updateGallerySlot(slot, { image_url: imageCheck.cleanValue, title });
+    const updated = await dataStore.updateGallerySlot(slot, { image_url: imageCheck.cleanValue, title });
     res.json({
       success: true,
       message: `Gym photo #${slot} successfully updated!`,
       gallery_item: updated,
-      gallery: getGallery(),
+      gallery: await dataStore.getGallery(),
     });
   } catch (err) {
     next(err);

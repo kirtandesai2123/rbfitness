@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs');
 const pool = require('../config/db');
 const { GYM_INFO, DEFAULT_FACILITIES, DEFAULT_TRAINERS, DEFAULT_PLANS } = require('../utils/constants');
-const { getPlans, getUsers, saveUsers, createMemberWithInitialPlan, getGallery } = require('../utils/fileDb');
+const dataStore = require('../utils/dataStore');
 const { generateToken } = require('../utils/token');
 const { getQrEnrollToken } = require('../config/secrets');
 const { validateImageInput } = require('../utils/imageValidator');
@@ -141,7 +141,8 @@ exports.getQREnrollConfig = async (req, res, next) => {
       });
     }
 
-    const plans = getPlans().filter((p) => p.is_active !== false);
+    const allPlans = await dataStore.getPlans();
+    const plans = allPlans.filter((p) => p.is_active !== false);
 
     res.json({
       authorized: true,
@@ -216,7 +217,7 @@ exports.submitQREnroll = async (req, res, next) => {
     const cleanPhoto = photoCheck.cleanValue;
 
     // 5. Find selected plan template
-    const plans = getPlans();
+    const plans = await dataStore.getPlans();
     const selectedPlan = plans.find((p) => String(p.id) === String(plan_id)) || plans[0];
     const planPrice = parseFloat(selectedPlan.default_price || selectedPlan.price || 1000);
 
@@ -231,7 +232,7 @@ exports.submitQREnroll = async (req, res, next) => {
       : `lifter_${cleanPhone.slice(-4)}@rbfitness.local`;
 
     // 7. Store atomically in Database (members + subscriptions + payments) with consent audit timestamp
-    const newMemberDetail = createMemberWithInitialPlan({
+    const newMemberDetail = await dataStore.createMemberWithInitialPlan({
       name: name.trim(),
       phone: cleanPhone,
       email: cleanEmail,
@@ -270,7 +271,7 @@ exports.submitQREnroll = async (req, res, next) => {
  */
 exports.getGallery = async (_req, res, next) => {
   try {
-    const gallery = getGallery();
+    const gallery = await dataStore.getGallery();
     res.json(gallery);
   } catch (err) {
     next(err);

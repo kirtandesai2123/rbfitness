@@ -1,4 +1,4 @@
-const { getDecoratedMembersList, getMemberDetail } = require('./fileDb');
+const { getDecoratedMembersList, getMemberDetail } = require('./dataStore');
 
 /**
  * Generates a structured, predefined WhatsApp fee renewal message for a member.
@@ -97,16 +97,18 @@ Contact:
  * Retrieves members with their pre-calculated predefined WhatsApp message and direct click-to-chat URL.
  * Pass 'all' or no threshold to include all members (great for client testing & demo).
  */
-function getDueRenewalPrompts(daysThreshold = 'all') {
-  const decorated = getDecoratedMembersList();
+async function getDueRenewalPrompts(daysThreshold = 'all') {
+  const decorated = await getDecoratedMembersList();
   const dueMembers = daysThreshold === 'all' || daysThreshold === undefined || daysThreshold === null || parseInt(daysThreshold, 10) >= 999
     ? decorated
     : decorated.filter((m) => typeof m.days_left === 'number' && m.days_left <= parseInt(daysThreshold, 10));
 
-  return dueMembers.map((m) => {
-    const fullDetail = getMemberDetail(m.id) || m;
-    return generateWhatsAppRenewalPrompt(fullDetail);
-  });
+  return Promise.all(
+    dueMembers.map(async (m) => {
+      const fullDetail = (await getMemberDetail(m.id)) || m;
+      return generateWhatsAppRenewalPrompt(fullDetail);
+    })
+  );
 }
 
 module.exports = {

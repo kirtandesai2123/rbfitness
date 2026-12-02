@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
-const { getUsers } = require('../utils/fileDb');
+const dataStore = require('../utils/dataStore');
 const { getJwtSecret } = require('../config/secrets');
 
 const authMiddleware = async (req, res, next) => {
@@ -25,8 +25,10 @@ const authMiddleware = async (req, res, next) => {
     }
 
     if (!user) {
-      const users = getUsers();
-      user = users.find((u) => u.id === decoded.id || u.email === decoded.email);
+      user = await dataStore.findUserById(decoded.id);
+      if (!user && decoded.email) {
+        user = await dataStore.findUserByEmail(decoded.email);
+      }
     }
 
     // If still not found in fileDb, rely on valid JWT payload

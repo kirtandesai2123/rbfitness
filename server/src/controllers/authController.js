@@ -2,7 +2,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { validationResult } = require('express-validator');
 const pool = require('../config/db');
-const { getUsers, saveUsers } = require('../utils/fileDb');
+const dataStore = require('../utils/dataStore');
 const { generateToken } = require('../utils/token');
 
 exports.login = async (req, res, next) => {
@@ -24,13 +24,12 @@ exports.login = async (req, res, next) => {
         user = result.rows[0];
       }
     } catch (dbErr) {
-      // PostgreSQL is offline, seamlessly fall back to local fileDb
+      // PostgreSQL is offline, fall back to MySQL / fileDb
     }
 
-    // Fallback to fileDb
+    // Fallback to MySQL / fileDb via dataStore
     if (!user) {
-      const users = getUsers();
-      user = users.find((u) => u.email.toLowerCase() === cleanEmail);
+      user = await dataStore.findUserByEmail(cleanEmail);
     }
 
     if (!user) {

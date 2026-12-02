@@ -27,6 +27,8 @@ const publicRoutes = require('./routes/public');
 const adminRoutes = require('./routes/admin');
 const errorHandler = require('./middleware/errorHandler');
 const { isAllowedOrigin } = require('./config/secrets');
+const { getMysqlPool } = require('./config/mysql');
+const { getStorageMode } = require('./utils/dataStore');
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -141,8 +143,9 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 
 // Health check
-app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+app.get('/api/health', async (_req, res) => {
+  const storage = await getStorageMode();
+  res.json({ status: 'ok', storage, timestamp: new Date().toISOString() });
 });
 
 // Serve production frontend build if available
@@ -183,6 +186,7 @@ app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.log(`RB Fitness API server running on port ${PORT}`);
+  getMysqlPool().catch(() => {});
 });
 
 module.exports = app;
