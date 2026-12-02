@@ -27,7 +27,7 @@ export default function DashboardPage() {
     try {
       const [dashRes, memRes] = await Promise.all([
         getDashboard(),
-        getMembers({ limit: 6 }),
+        getMembers({ limit: 10 }),
       ]);
       setStats(dashRes.data);
       setMembers(memRes.data.members || []);

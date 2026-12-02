@@ -371,6 +371,9 @@ function getDecoratedMembersList({ search = '', statusFilter = '' } = {}) {
     }
   }
 
+  // Sort newest members first so newly enrolled candidates always appear at the top
+  filtered.sort((a, b) => Number(b.id) - Number(a.id));
+
   return filtered;
 }
 

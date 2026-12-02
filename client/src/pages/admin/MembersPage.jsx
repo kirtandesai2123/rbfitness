@@ -189,7 +189,10 @@ export default function MembersPage() {
               type="text"
               placeholder="Search by name, biometric ID, phone or address..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPagination((prev) => ({ ...prev, page: 1 }));
+              }}
               className="w-full bg-white pl-10 pr-4 py-2 text-sm text-navy border border-glacier-300 rounded-xl focus:ring-2 focus:ring-lemon focus:border-navy outline-none"
             />
           </div>
@@ -199,7 +202,10 @@ export default function MembersPage() {
             <FaFilter className="text-glacier-700" size={14} />
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPagination((prev) => ({ ...prev, page: 1 }));
+              }}
               className="border border-glacier-300 rounded-xl px-3 py-2 text-xs font-heading font-bold text-navy uppercase focus:ring-2 focus:ring-lemon outline-none bg-white"
             >
               <option value="">All Members ({pagination.total})</option>
@@ -219,6 +225,34 @@ export default function MembersPage() {
             onRenew={handleOpenRenew}
             onOpenLedger={handleOpenLedger}
           />
+
+          {pagination.totalPages > 1 && (
+            <div className="flex items-center justify-between pt-4 px-2 text-xs font-heading font-bold text-navy">
+              <span>
+                Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={pagination.page <= 1}
+                  onClick={() => setPagination((prev) => ({ ...prev, page: Math.max(1, prev.page - 1) }))}
+                  className="px-3 py-1.5 rounded-lg border border-glacier-300 bg-white disabled:opacity-40 hover:bg-glacier-100"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={pagination.page >= pagination.totalPages}
+                  onClick={() =>
+                    setPagination((prev) => ({ ...prev, page: Math.min(prev.totalPages, prev.page + 1) }))
+                  }
+                  className="px-3 py-1.5 rounded-lg border border-glacier-300 bg-white disabled:opacity-40 hover:bg-glacier-100"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
