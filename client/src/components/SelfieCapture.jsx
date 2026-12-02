@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { FaCamera, FaUpload, FaTrash, FaCheckCircle, FaUserCircle, FaTimes } from 'react-icons/fa';
+import { FaCamera, FaUpload, FaTrash, FaCheckCircle, FaUserCircle, FaTimes, FaSyncAlt } from 'react-icons/fa';
 import { compressElementForCloud } from '../utils/imageCompressor';
 import toast from 'react-hot-toast';
 
@@ -28,6 +28,7 @@ export default function SelfieCapture({ value, onChange, required = false, compa
 
   const [cameraOpen, setCameraOpen] = useState(false);
   const [startingCamera, setStartingCamera] = useState(false);
+  const [facingMode, setFacingMode] = useState('user');
   const [processing, setProcessing] = useState(false);
   const [meta, setMeta] = useState(null);
 
@@ -58,26 +59,48 @@ export default function SelfieCapture({ value, onChange, required = false, compa
     }
   }, [cameraOpen]);
 
-  const handleOpenWebcam = async () => {
+  const startWebcamStream = async (targetMode) => {
     if (!canUseWebcam) {
       cameraInputRef.current?.click();
       return;
     }
 
     setStartingCamera(true);
+    // Stop existing stream before opening the opposite lens (required on mobile browsers)
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } },
+        video: { facingMode: { ideal: targetMode }, width: { ideal: 640 }, height: { ideal: 640 } },
         audio: false,
       });
       streamRef.current = stream;
+      setFacingMode(targetMode);
       setCameraOpen(true);
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        videoRef.current.play?.().catch(() => {});
+      }
     } catch {
-      toast('Opening device camera / photo picker...', { icon: '📸' });
-      cameraInputRef.current?.click();
+      if (cameraOpen) {
+        toast.error('Could not switch camera lens on this device.');
+      } else {
+        toast('Opening device camera / photo picker...', { icon: '📸' });
+        cameraInputRef.current?.click();
+      }
     } finally {
       setStartingCamera(false);
     }
+  };
+
+  const handleOpenWebcam = () => startWebcamStream(facingMode);
+
+  const handleFlipCamera = () => {
+    const nextMode = facingMode === 'user' ? 'environment' : 'user';
+    startWebcamStream(nextMode);
   };
 
   const handleSnapWebcam = () => {
@@ -177,12 +200,12 @@ export default function SelfieCapture({ value, onChange, required = false, compa
             Used for biometric gate verification and your RB Fitness member profile.
           </p>
 
-          {/* Hidden native camera input (1-tap front selfie on phones) & standard upload input */}
+          {/* Hidden native camera input (uses selected front/rear lens on phones) & standard upload input */}
           <input
             ref={cameraInputRef}
             type="file"
             accept="image/*"
-            capture="user"
+            capture={facingMode}
             onChange={handleFileChange}
             className="hidden"
           />
@@ -242,16 +265,36 @@ export default function SelfieCapture({ value, onChange, required = false, compa
               autoPlay
               playsInline
               muted
-              className="w-full h-full object-cover -scale-x-100"
+              className={`w-full h-full object-cover ${facingMode === 'user' ? '-scale-x-100' : ''}`}
             />
+            <button
+              type="button"
+              onClick={handleFlipCamera}
+              disabled={startingCamera}
+              className="absolute top-2.5 right-2.5 px-2.5 py-1.5 rounded-full bg-navy/85 text-lemon hover:bg-lemon hover:text-navy border border-lemon/50 font-heading font-bold text-[11px] flex items-center gap-1.5 shadow-md backdrop-blur-sm transition-all active:scale-95"
+              title={facingMode === 'user' ? 'Switch to Rear Camera' : 'Switch to Front Camera'}
+            >
+              <FaSyncAlt size={11} className={startingCamera ? 'animate-spin' : ''} />
+              <span>{facingMode === 'user' ? 'Rear Cam' : 'Front Cam'}</span>
+            </button>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
               onClick={handleSnapWebcam}
+              disabled={startingCamera}
               className="btn-lemon-pill text-xs py-2.5 px-5 shadow-md"
             >
-              <FaCamera size={13} /> Snap Selfie
+              <FaCamera size={13} /> {facingMode === 'user' ? 'Snap Selfie' : 'Snap Photo'}
+            </button>
+            <button
+              type="button"
+              onClick={handleFlipCamera}
+              disabled={startingCamera}
+              className="px-3.5 py-2.5 rounded-full bg-navy text-white hover:bg-navy-light font-heading font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
+            >
+              <FaSyncAlt size={11} className={startingCamera ? 'animate-spin' : ''} />
+              {startingCamera ? 'Switching...' : 'Flip Camera'}
             </button>
             <button
               type="button"
