@@ -10,6 +10,7 @@ const {
   getPlans,
   getDecoratedMembersList,
   getMemberDetail,
+  getNextBiometricId,
   createMemberWithInitialPlan,
   renewMemberSubscription,
   addSubscriptionPayment,
@@ -83,7 +84,18 @@ exports.getMembers = async (req, res, next) => {
 };
 
 // -------------------------------------------------------------
-// 3. GET SINGLE MEMBER DETAIL WITH COMPLETE RENEWAL LEDGER
+// 3. GET NEXT AUTO-INCREMENT BIOMETRIC ID
+// -------------------------------------------------------------
+exports.getNextMemberId = async (_req, res, next) => {
+  try {
+    res.json({ next_biometric_id: getNextBiometricId() });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// -------------------------------------------------------------
+// 3b. GET SINGLE MEMBER DETAIL WITH COMPLETE RENEWAL LEDGER
 // -------------------------------------------------------------
 exports.getMember = async (req, res, next) => {
   try {

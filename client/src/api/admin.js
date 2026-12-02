@@ -5,6 +5,7 @@ export const getDashboard = () => API.get('/admin/dashboard');
 export const getPlans = () => API.get('/admin/plans');
 
 export const getMembers = (params) => API.get('/admin/members', { params });
+export const getNextMemberId = () => API.get('/admin/members/next-id');
 export const getMember = (id) => API.get(`/admin/members/${id}`);
 export const createMember = (data) => API.post('/admin/members', data);
 export const updateMember = (id, data) => API.put(`/admin/members/${id}`, data);

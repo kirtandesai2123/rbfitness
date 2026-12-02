@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { HiX } from 'react-icons/hi';
 import { FaUser, FaPhone, FaFingerprint, FaMapMarkerAlt, FaEnvelope, FaRupeeSign, FaDumbbell } from 'react-icons/fa';
-import { getPlans } from '../api/admin';
+import { getPlans, getNextMemberId } from '../api/admin';
 import SelfieCapture from './SelfieCapture';
 
 export default function MemberModal({ member, onClose, onSave }) {
@@ -54,6 +54,17 @@ export default function MemberModal({ member, onClose, onSave }) {
         photo_url: member.photo_url || '',
         notes: member.notes || '',
       });
+    } else {
+      getNextMemberId()
+        .then((res) => {
+          if (res.data?.next_biometric_id) {
+            setForm((prev) => ({
+              ...prev,
+              biometric_id: String(res.data.next_biometric_id),
+            }));
+          }
+        })
+        .catch(() => {});
     }
   }, [member, isEdit]);
 
@@ -113,7 +124,7 @@ export default function MemberModal({ member, onClose, onSave }) {
                 <input
                   name="name"
                   required
-                  placeholder="e.g. Yash Patel"
+                  placeholder="e.g. Kirtan Desai"
                   value={form.name}
                   onChange={handleChange}
                   className="w-full bg-white pl-8 pr-3 py-2 text-sm text-navy font-bold border border-glacier-300 rounded-xl focus:ring-2 focus:ring-lemon outline-none"
@@ -152,14 +163,17 @@ export default function MemberModal({ member, onClose, onSave }) {
                 </span>
                 <input
                   name="biometric_id"
-                  placeholder="e.g. BIO-103"
+                  readOnly={!isEdit}
+                  placeholder="Auto"
                   value={form.biometric_id}
                   onChange={handleChange}
-                  className="w-full bg-white pl-8 pr-3 py-2 text-xs text-navy font-mono font-bold border border-glacier-300 rounded-xl focus:ring-2 focus:ring-lemon outline-none"
+                  className={`w-full pl-8 pr-3 py-2 text-xs text-navy font-mono font-bold border border-glacier-300 rounded-xl focus:ring-2 focus:ring-lemon outline-none ${
+                    !isEdit ? 'bg-glacier-50 cursor-not-allowed' : 'bg-white'
+                  }`}
                 />
               </div>
               <span className="text-[10px] text-navy/60 font-semibold mt-0.5 block">
-                Leave blank to auto-generate
+                {isEdit ? 'Assigned Gym ID number' : 'Auto-incremented from last member ID'}
               </span>
             </div>
 

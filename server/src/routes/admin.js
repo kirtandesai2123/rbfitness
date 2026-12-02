@@ -15,6 +15,7 @@ router.get('/plans', adminController.getPlans);
 
 // Members CRUD
 router.get('/members', adminController.getMembers);
+router.get('/members/next-id', adminController.getNextMemberId);
 router.get('/members/:id', adminController.getMember);
 
 router.post(

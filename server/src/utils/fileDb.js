@@ -425,6 +425,22 @@ function getMemberDetail(id) {
 // -------------------------------------------------------------
 // 6. CREATE MEMBER (WITH ATOMIC INITIAL SUBSCRIPTION & PAYMENT)
 // -------------------------------------------------------------
+function getNextBiometricId(membersList = null) {
+  const members = membersList || getMembers();
+  if (members.length === 0) return '1';
+
+  const maxBio = members.reduce((max, m) => {
+    const num = parseInt(String(m.biometric_id || '').replace(/[^0-9]/g, ''), 10);
+    return Number.isFinite(num) && num > max ? num : max;
+  }, 0);
+  const maxId = members.reduce((max, m) => {
+    const num = Number(m.id) || 0;
+    return num > max ? num : max;
+  }, 0);
+
+  return String(Math.max(maxBio, maxId) + 1);
+}
+
 function createMemberWithInitialPlan({
   name,
   phone,
@@ -453,14 +469,18 @@ function createMemberWithInitialPlan({
   const initialAmount = amount_paid !== undefined ? parseFloat(amount_paid) : finalPrice;
 
   const newMemberId = members.length > 0 ? Math.max(...members.map((m) => m.id)) + 1 : 1;
+  const requestedBio = biometric_id ? String(biometric_id).replace(/[^0-9]/g, '') : '';
+  const bioAlreadyUsed = requestedBio && members.some((m) => String(m.biometric_id) === requestedBio);
+  const resolvedBiometricId =
+    requestedBio && !bioAlreadyUsed ? requestedBio : getNextBiometricId(members);
 
   // 1. Insert Member
   const newMember = {
     id: newMemberId,
     name: name.trim(),
     phone: phone.trim(),
-    // Plain ID number without any prefix or suffix
-    biometric_id: biometric_id ? String(biometric_id).replace(/[^0-9]/g, '') : String(newMemberId),
+    // Auto-incremented plain numeric ID without prefix or suffix
+    biometric_id: resolvedBiometricId,
     email: email ? email.trim() : '',
     age: parseInt(age, 10) || null,
     gender: gender || 'male',
@@ -748,6 +768,7 @@ module.exports = {
   savePayments,
   getDecoratedMembersList,
   getMemberDetail,
+  getNextBiometricId,
   createMemberWithInitialPlan,
   renewMemberSubscription,
   addSubscriptionPayment,
